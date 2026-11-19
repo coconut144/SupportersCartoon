@@ -79,6 +79,33 @@ code {
   line-height: 1;
 }
 
+/* Mask Rise: คำโผล่ขึ้นจากขอบล่างทีละคำ (ใช้ผ่าน src/MaskRise.js)
+   หน้ากากเผื่อพื้นที่บนล่างไว้ให้สระบน วรรณยุกต์ และสระล่างของภาษาไทยไม่ถูกตัด */
+.mask-rise-word {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0.18em 0 0.14em;
+  margin: -0.18em 0 -0.14em;
+  vertical-align: bottom;
+}
+
+.mask-rise-inner {
+  display: inline-block;
+  transform: translateY(140%);
+  animation: mask-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes mask-rise {
+  to { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mask-rise-inner {
+    transform: none;
+    animation: none;
+  }
+}
+
 /* หัวข้อลายมือ ตามด้วยเส้นประยาวถึงขอบ */
 .hand-title {
   display: flex;

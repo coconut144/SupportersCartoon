@@ -7,6 +7,7 @@ import {
 } from './game/hearts';
 import { loadCertificateFonts } from './game/certificate';
 import { HeartNote, downloadBlob } from './HeartPage';
+import features from './features.json';
 
 const kindLabel = (id) => KINDS.find((kind) => kind.id === id).label;
 const fileSafe = (text) => text.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 30) || 'card';
@@ -54,10 +55,13 @@ function HeartAdmin() {
 
   return (
     <section className="section game heart-page">
-      <Link to="/heart" className="hand-link game-back">← Heart to Heart</Link>
+      {features.hearts
+        ? <Link to="/heart" className="hand-link game-back">← Heart to Heart</Link>
+        : <Link to="/game" className="hand-link game-back">← เกมทั้งหมด</Link>}
       <header className="heart-hero">
         <p className="heart-kicker">HEART TO HEART · ADMIN</p>
         <h1 className="page-title">รวบรวมการ์ดถึงน้องการ์ตูน</h1>
+        {!features.hearts && <p className="heart-lead">ตอนนี้ปิดรับการ์ดใหม่แล้ว การ์ดที่ส่งมาก่อนหน้ายังดูและโหลดได้ตามปกติ</p>}
       </header>
 
       <form className="sheet heart-form heart-admin-form" onSubmit={handleLoad}>

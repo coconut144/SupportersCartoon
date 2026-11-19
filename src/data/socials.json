@@ -1,5 +1,23 @@
 [
-  { "name": "Facebook", "url": "https://web.facebook.com/cartoon.bnk48official" },
-  { "name": "Instagram", "url": "https://www.instagram.com/cartoon.bnk48office/" },
-  { "name": "TikTok", "url": "https://www.tiktok.com/@cartoon.bnk48official?_r=1&_t=ZS-91fq7tU1JOq" }
+  {
+    "name": "Facebook",
+    "title": "FACEBOOK",
+    "description": "ติดตาม Facebook ของน้องการ์ตูน @cartoon.bnk48official",
+    "url": "https://web.facebook.com/cartoon.bnk48official",
+    "label": "Facebook"
+  },
+  {
+    "name": "Instagram",
+    "title": "INSTAGRAM",
+    "description": "ติดตาม Instagram ของน้องการ์ตูน @cartoon.bnk48office",
+    "url": "https://www.instagram.com/cartoon.bnk48office/",
+    "label": "Instagram"
+  },
+  {
+    "name": "TikTok",
+    "title": "TIKTOK",
+    "description": "ติดตาม TikTok ของน้องการ์ตูน @cartoon.bnk48official",
+    "url": "https://www.tiktok.com/@cartoon.bnk48official?_r=1&_t=ZS-91fq7tU1JOq",
+    "label": "TikTok"
+  }
 ]

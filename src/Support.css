@@ -160,6 +160,11 @@
   margin-top: 14px;
 }
 
+/* หน้าติดตาม: 3 การ์ดเรียงในแถวเดียวบนจอกว้าง */
+.follow-row .support-card {
+  flex-basis: 220px;
+}
+
 /* จอแคบ: QR ลงไปอยู่ใต้ข้อความ รอยปรุเป็นแนวนอน */
 @media (max-width: 600px) {
   .support-pass {

@@ -3,6 +3,7 @@ import './Game.css';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { readBest, readHistory, summarize } from './game/shared';
+import features from './features.json';
 
 const games = [
   {
@@ -34,12 +35,14 @@ const games = [
   },
   {
     path: '/game/certificate',
+    feature: 'certificate',
     title: 'ทำเกียรติบัตร',
     description: 'ร่วมโปรเจกต์ซัพพอร์ตน้องแล้ว รับเกียรติบัตรผู้ร่วมโปรเจกต์ไปเก็บไว้ได้เลย',
     play: 'ทำเกียรติบัตร →',
   },
   {
     path: '/heart',
+    feature: 'hearts',
     title: 'Heart to Heart',
     description: 'เขียนคำอวยพรหรือกำลังใจถึงน้อง',
     play: 'ส่งใจเลย →',
@@ -51,7 +54,7 @@ function GameHub() {
     <section className="section">
       <h1 className="page-title">เกม</h1>
       <ul className="game-list">
-        {games.map((game, index) => {
+        {games.filter((game) => !game.feature || features[game.feature]).map((game, index) => {
           const best = game.bestKey ? readBest(game.bestKey) : 0;
           const { plays, average } = game.historyKey ? summarize(readHistory(game.historyKey)) : { plays: 0, average: 0 };
           return (

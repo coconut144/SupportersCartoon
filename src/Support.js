@@ -2,7 +2,7 @@ import './Section.css';
 import './Support.css';
 import React from 'react';
 import channels from './data/support.json';
-import { ArrowRight, MusicNote, Cross } from './icons';
+import { ArrowRight, MusicNote, Cross, Camera, ThumbUp } from './icons';
 
 // ช่องทางที่มี QR เป็นบัตรเข้ากลุ่มใบใหญ่ด้านบน ส่วนช่องทางที่มีแค่ลิงก์เป็นกระดาษแผ่นเล็กวางข้างกัน
 const withQr = channels.filter((channel) => channel.qr);
@@ -14,7 +14,8 @@ const splitHandle = (text) => {
   return match ? { text: match[1], handle: match[2] } : { text, handle: null };
 };
 
-const iconOf = (title) => (title.toUpperCase() === 'X' ? <Cross /> : <MusicNote />);
+const ICONS = { X: Cross, INSTAGRAM: Camera, FACEBOOK: ThumbUp };
+const iconOf = (title) => { const Icon = ICONS[title.toUpperCase()] || MusicNote; return <Icon />; };
 
 function QrChannel({ channel }) {
   const [first, ...rest] = channel.title.split(' ');
@@ -43,7 +44,8 @@ function QrChannel({ channel }) {
   );
 }
 
-function LinkChannel({ channel, tone }) {
+// การ์ดช่องทางติดตาม 1 ใบ ใช้ทั้งหน้าซัพพอร์ตและ footer
+export function LinkChannel({ channel, tone }) {
   const { text, handle } = splitHandle(channel.description);
   return (
     <div className={`sheet support-card is-${tone}`}>

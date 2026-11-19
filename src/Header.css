@@ -77,3 +77,15 @@
     font-size: 15px;
   }
 }
+
+/* จอแคบมาก (ต่ำกว่า ~400px): เมนู 6 อันไม่พอบรรทัดเดียว ให้ขึ้นบรรทัดใหม่แทนการล้นขอบ */
+@media (max-width: 400px) {
+  .main-nav {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .main-nav .nav-link {
+    min-height: 38px;
+  }
+}

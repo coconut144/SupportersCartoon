@@ -1,0 +1,79 @@
+/* หน้าโหลดเข้าสู่เว็บ (src/Splash.js) */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 22px 22px;
+  cursor: pointer;
+}
+
+.splash.is-leaving {
+  transform: translateY(-100%);
+  transition: transform 0.6s cubic-bezier(0.7, 0, 0.84, 0);
+}
+
+.splash-logo {
+  position: relative;
+}
+
+.splash-name {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(64px, 18vw, 128px);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--ink);
+}
+
+/* ลายมือ "♡ fan site" เอียงมุมขวาบน เหมือนโลโก้ที่หัวเว็บ */
+.splash-tag {
+  position: absolute;
+  left: 100%;
+  top: -0.6em;
+  margin: 0 0 0 4px;
+  font-family: var(--hand);
+  font-weight: 500;
+  font-size: clamp(20px, 5vw, 32px);
+  color: var(--pink-deep);
+  white-space: nowrap;
+  opacity: 0;
+  transform: rotate(-8deg) translateY(6px);
+  animation: splash-tag 0.5s ease-out 0.6s forwards;
+}
+
+/* เทปชมพูแปะใต้โลโก้ */
+.splash-tape {
+  width: clamp(120px, 30vw, 200px);
+  height: 22px;
+  background: var(--pink);
+  opacity: 0.55;
+  transform: rotate(-3deg) scaleX(0);
+  transform-origin: left center;
+  animation: splash-tape 0.45s ease-out 0.9s forwards;
+}
+
+@keyframes splash-tag {
+  to { opacity: 1; transform: rotate(-8deg) translateY(0); }
+}
+
+@keyframes splash-tape {
+  to { transform: rotate(-3deg) scaleX(1); }
+}
+
+/* จอแคบ: ย้าย "fan site" ลงมาใต้ชื่อ ไม่ให้ล้นขอบขวา */
+@media (max-width: 520px) {
+  .splash-tag {
+    position: static;
+    margin: 6px 0 0;
+    text-align: right;
+  }
+}

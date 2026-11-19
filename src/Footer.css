@@ -1,51 +1,36 @@
-/* สไตล์สำหรับ footer ช่องทางการติดตาม ที่แสดงทุกหน้า */
+/* footer ท้ายทุกหน้า: เครดิต และเลขเวอร์ชัน */
 .site-footer {
   padding: 0 20px 28px;
-  scroll-margin-top: 4rem;
 }
 
 .footer-inner {
   max-width: 840px;
   margin: 0 auto;
-  padding-top: 20px;
+  padding-top: 16px;
   border-top: 2px dashed var(--line);
 }
 
-.footer-title {
-  margin: 0 0 6px;
-  font-family: var(--hand);
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.footer-socials {
+.site-credit {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 20px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.footer-socials a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-family: var(--display);
-  font-weight: 500;
-  text-decoration-color: var(--pink);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
-}
-
-.footer-socials a:hover {
-  color: var(--pink-deep);
-}
-
-.site-version {
-  margin: 8px 0 0;
-  text-align: right;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
   font-family: var(--mono);
   font-size: 12px;
   color: var(--muted);
+}
+
+.site-credit p {
+  margin: 0;
+}
+
+.site-credit-heart {
+  color: var(--pink-deep);
+  font-weight: 700;
+}
+
+.site-version {
+  margin: 0;
+  margin-left: auto;
 }

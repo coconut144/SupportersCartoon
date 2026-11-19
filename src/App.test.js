@@ -1,6 +1,9 @@
 import { render, screen, within, fireEvent } from '@testing-library/react';
 import App from './App';
 
+// เทสต์ในไฟล์นี้ทดสอบหน้าเกียรติบัตร / Heart to Heart ตอนเปิดใช้งาน (ตอนปิดดูที่ features.test.js)
+jest.mock('./features.json', () => ({ certificate: true, hearts: true }));
+
 beforeEach(() => {
   window.history.pushState({}, '', '/');
   // jsdom วาด canvas ไม่ได้ เกมจะข้ามการวาดเมื่อไม่มี context
@@ -14,9 +17,8 @@ afterEach(() => {
 test('แสดงเมนูหลักครบทุกหน้า', () => {
   render(<App />);
   const nav = screen.getByRole('navigation');
-  ['หน้าหลัก', 'กิจกรรม', 'วิดีโอ', 'ซัพพอร์ต', 'เกม'].forEach((label) => {
-    expect(within(nav).getByRole('link', { name: label })).toBeInTheDocument();
-  });
+  expect(within(nav).getAllByRole('link').map((link) => link.textContent))
+    .toEqual(['หน้าหลัก', 'กิจกรรม', 'วิดีโอ', 'ติดตาม', 'เกม', 'ซัพพอร์ต']);
 });
 
 test('หน้าแรกแสดงโปรไฟล์ศิลปินจากไฟล์ข้อมูล', () => {
@@ -29,26 +31,40 @@ test('หน้าแรกแสดงโปรไฟล์ศิลปิน�
   expect(screen.getByRole('link', { name: 'BNK48 Official Website' })).toHaveAttribute('href', expect.stringContaining('bnk48.com'));
 });
 
-test('footer แสดงช่องทางการติดตาม', () => {
+test('footer แสดงเครดิตกับเลขเวอร์ชัน ไม่มีช่องทางการติดตาม', () => {
   render(<App />);
   const footer = screen.getByRole('contentinfo');
-  ['Facebook', 'Instagram', 'TikTok'].forEach((name) => {
-    expect(within(footer).getByRole('link', { name })).toHaveAttribute('target', '_blank');
-  });
+  expect(within(footer).queryByText('ช่องทางการติดตาม')).not.toBeInTheDocument();
+  expect(within(footer).queryAllByRole('link')).toHaveLength(0);
+
+  expect(within(footer).getByText((_, el) => el.tagName === 'P' && el.textContent === `© ${new Date().getFullYear()} · Made with ♡ by Cartoon BNK48 Fanclub`)).toBeInTheDocument();
 
   // เลขเวอร์ชันมาจาก package.json ผ่าน .env (ต้องรันด้วย npm test)
   expect(within(footer).getByText(`v${require('../package.json').version}`)).toBeInTheDocument();
 });
 
+test('หน้าติดตามแสดงการ์ด Facebook, Instagram, TikTok ของน้อง แบบเดียวกับหน้าซัพพอร์ต', () => {
+  window.history.pushState({}, '', '/follow');
+  render(<App />);
+  const page = within(screen.getByRole('main'));
+  expect(page.getByRole('heading', { name: 'ช่องทางการติดตาม' })).toBeInTheDocument();
+  ['Facebook', 'Instagram', 'TikTok'].forEach((name) => {
+    expect(page.getByRole('heading', { name: name.toUpperCase() })).toBeInTheDocument();
+    expect(page.getByRole('link', { name })).toHaveAttribute('target', '_blank');
+  });
+  expect(page.getByText('@cartoon.bnk48office')).toBeInTheDocument();
+});
+
 test('หน้าซัพพอร์ตแสดง QR เข้ากลุ่ม OPC, TikTok และ X แฟนคลับ', () => {
   window.history.pushState({}, '', '/support');
   render(<App />);
+  const page = within(screen.getByRole('main'));
   expect(screen.getByRole('heading', { name: 'JOIN OPC' })).toBeInTheDocument();
   expect(screen.getByText('เข้ากลุ่ม LINE OpenChat ของแฟนคลับ')).toBeInTheDocument();
   expect(screen.getByAltText('QR code เข้ากลุ่ม LINE OpenChat ของแฟนคลับ')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'เข้ากลุ่มใน LINE' })).toHaveAttribute('href', expect.stringMatching(/^https:\/\/line\.me\//));
-  expect(screen.getByRole('link', { name: 'ไปที่ TikTok' })).toHaveAttribute('href', 'https://www.tiktok.com/@cartoonbnk48thfc');
-  expect(screen.getByRole('link', { name: 'ไปที่ X' })).toHaveAttribute('href', 'https://x.com/cartoonbnk_thfc');
+  expect(page.getByRole('link', { name: 'TikTok' })).toHaveAttribute('href', 'https://www.tiktok.com/@cartoonbnk48thfc');
+  expect(page.getByRole('link', { name: 'X' })).toHaveAttribute('href', 'https://x.com/cartoonbnk_thfc');
 });
 
 test('หน้าวิดีโอเรียงหมวด Highlight, Music Video, Performance, Variety', () => {

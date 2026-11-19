@@ -22,6 +22,7 @@
 // แอดมินลบการ์ดได้จาก Upstash Console: HDEL hearts:data <id> แล้ว ZREM hearts:order <id>
 
 const crypto = require('crypto');
+const features = require('../src/features.json'); // "hearts": false = ปิดรับการ์ดใหม่ (แอดมินยังโหลดการ์ดเดิมได้)
 
 const ORDER_KEY = 'hearts:order';
 const DATA_KEY = 'hearts:data';
@@ -181,6 +182,7 @@ async function handler(req, res) {
     }
 
     if (req.method === 'POST') {
+      if (!features.hearts) return res.status(403).json({ error: 'ตอนนี้ปิดรับข้อความแล้ว ขอบคุณที่อยากส่งใจถึงน้องนะ' });
       const body = readBody(req);
       const id = heartId(body.token);
       if (!id) return res.status(400).json({ error: 'ส่งไม่สำเร็จ ลองโหลดหน้าใหม่แล้วส่งอีกครั้ง' });
