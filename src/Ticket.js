@@ -1,17 +1,21 @@
 import './Ticket.css';
 import React from 'react';
-import { dateParts, formatDate } from './data/format';
+import { eventDateParts, formatEventDate } from './data/format';
 
 // ตั๋วกิจกรรมแปะสมุด: ต้นขั้ววันที่ | รอยปรุ | รายละเอียด + โปสเตอร์
 // tone สลับสีต้นขั้ว/เทป, sticker = ข้อความสติกเกอร์วงกลม (ถ้ามี), past = งานที่ผ่านไปแล้ว
 function Ticket({ event, tone = 'pink', sticker, past = false, as: Tag = 'div' }) {
-  const { day, month, year } = dateParts(event.date);
+  const { day, month, year, isRange } = eventDateParts(event);
   return (
-    <Tag className={`sheet ticket is-${tone}${past ? ' is-past' : ''}`}>
+    <Tag className={`sheet ticket is-${tone}${past ? ' is-past' : ''}${sticker ? ' has-sticker' : ''}`}>
       <span className={`tape ${tone === 'sky' ? 'tape-sky tape-right' : 'tape-left'}`} aria-hidden="true" />
       {sticker && <span className="sticker" aria-hidden="true">{sticker}</span>}
 
-      <time className="ticket-stub" dateTime={event.date} aria-label={formatDate(event.date, 'th-TH', 'long')}>
+      <time
+        className={`ticket-stub${isRange ? ' is-range' : ''}`}
+        dateTime={event.date}
+        aria-label={formatEventDate(event)}
+      >
         <b aria-hidden="true">{day}</b>
         <span aria-hidden="true">{month}</span>
         <small aria-hidden="true">{year}</small>

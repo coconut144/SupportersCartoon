@@ -37,3 +37,12 @@ test('"วันนี้" ยึดเวลาไทย แม้เครื�
 test('งานที่ผ่านไปแล้วไม่ต้องนับถอยหลัง', () => {
   expect(countdownOf(roadshow, bkk('2026-11-09T10:00:00'))).toBeNull();
 });
+
+test('งานหลายวัน: ทุกวันในช่วงงานขึ้น "วันนี้" และหลังวันสุดท้ายไม่ต้องนับถอยหลัง', () => {
+  const fest = { date: '2026-12-25', endDate: '2026-12-27', schedule: ['10:00 Door Open'] };
+  expect(countdownOf(fest, bkk('2026-12-24T10:00:00'))).toEqual({ text: 'อีก 1 วัน', isToday: false });
+  expect(countdownOf(fest, bkk('2026-12-25T08:00:00')).text).toBe('เริ่ม 10:00 · อีก 2 ชั่วโมง 0 นาที');
+  expect(countdownOf(fest, bkk('2026-12-26T08:00:00'))).toEqual({ text: 'วันนี้!', isToday: true });
+  expect(countdownOf(fest, bkk('2026-12-27T20:00:00'))).toEqual({ text: 'วันนี้!', isToday: true });
+  expect(countdownOf(fest, bkk('2026-12-28T09:00:00'))).toBeNull();
+});

@@ -5,5 +5,8 @@ const today = new Date().toLocaleDateString('en-CA');
 
 const byDate = (a, b) => a.date.localeCompare(b.date);
 
-export const upcoming = events.filter((event) => event.date >= today).sort(byDate);
-export const past = events.filter((event) => event.date < today).sort(byDate).reverse();
+// งานหลายวัน (มี endDate) ยังนับเป็นงานที่กำลังจะมาจนถึงวันสุดท้าย
+const lastDay = (event) => event.endDate || event.date;
+
+export const upcoming = events.filter((event) => lastDay(event) >= today).sort(byDate);
+export const past = events.filter((event) => lastDay(event) < today).sort(byDate).reverse();

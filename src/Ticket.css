@@ -32,6 +32,12 @@
   font-weight: 800;
 }
 
+/* งานหลายวัน (25–27) ตัวเลขยาวขึ้น ย่อลงให้พอดีต้นขั้ว */
+.ticket-stub.is-range b {
+  font-size: 26px;
+  white-space: nowrap;
+}
+
 .ticket-stub span {
   margin-top: 4px;
   font-family: var(--hand);
@@ -86,6 +92,18 @@
 .ticket-info {
   flex: 1;
   min-width: 0;
+}
+
+/* สติกเกอร์บนตั๋วเล็กกว่าสติกเกอร์ทั่วไป และเว้นที่ท้ายชื่องานไว้ให้ ชื่อจะได้ไม่โดนบัง */
+.ticket .sticker {
+  top: -14px;
+  width: 52px;
+  height: 52px;
+  font-size: 12px;
+}
+
+.ticket.has-sticker .ticket-title {
+  padding-right: 36px;
 }
 
 .ticket-title {
@@ -177,6 +195,10 @@
     font-size: 28px;
   }
 
+  .ticket-stub.is-range b {
+    font-size: 20px;
+  }
+
   .ticket-body {
     flex-direction: column;
     padding: 14px;
@@ -188,6 +210,14 @@
   }
 
   .ticket .sticker {
+    top: -12px;
     right: -4px;
+    width: 42px;
+    height: 42px;
+    font-size: 10px;
+  }
+
+  .ticket.has-sticker .ticket-title {
+    padding-right: 30px;
   }
 }

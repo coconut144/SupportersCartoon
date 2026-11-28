@@ -19,13 +19,16 @@ export function startTimeOf(event) {
 // วันที่ปัจจุบันตามเวลาไทย (YYYY-MM-DD) ให้ทุกคนเห็น "วันนี้!" ตรงกันไม่ว่าเครื่องตั้งโซนเวลาไหน
 const bangkokDate = (now) => new Date(now.getTime() + BANGKOK_OFFSET_MS).toISOString().slice(0, 10);
 
-// คืน { text, isToday } หรือ null ถ้างานผ่านไปแล้ว
+// คืน { text, isToday } หรือ null ถ้างานผ่านไปแล้ว (isToday = วันนี้อยู่ในช่วงวันงาน)
 export function countdownOf(event, now = new Date()) {
   const { start, clock } = startTimeOf(event);
-  const isToday = event.date === bangkokDate(now);
+  const todayBkk = bangkokDate(now);
+  const isToday = todayBkk >= event.date && todayBkk <= (event.endDate || event.date);
   const diff = start.getTime() - now.getTime();
 
   if (isToday) {
+    // งานหลายวัน วันถัดจากวันแรกยังเป็นวันงาน
+    if (todayBkk !== event.date) return { text: 'วันนี้!', isToday };
     if (!clock) return { text: 'วันนี้!', isToday };
     if (diff <= 0) return { text: 'กำลังจัดอยู่ตอนนี้!', isToday };
     const hours = Math.floor(diff / HOUR);

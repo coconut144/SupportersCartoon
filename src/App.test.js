@@ -87,7 +87,7 @@ test('หน้ากิจกรรมแสดงงานจากไฟล�
   expect(screen.getByText(/Roadshow/)).toBeInTheDocument();
   expect(screen.getAllByText('MCC Hall, The Mall Lifestore Bangkapi')).toHaveLength(3);
   expect(screen.getAllByRole('link', { name: 'ซื้อบัตร' })).toHaveLength(2);
-  expect(screen.getAllByAltText(/^โปสเตอร์ /)).toHaveLength(4);
+  expect(screen.getAllByAltText(/^โปสเตอร์ /)).toHaveLength(5);
 });
 
 test('หน้ารวมเกมมีลิงก์ไปทั้งสองเกม', () => {
