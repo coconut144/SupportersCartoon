@@ -1,10 +1,12 @@
 import './Home.css';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import artist from './data/artist.json';
 import { upcoming } from './data/events';
 import { formatDate } from './data/format';
 import { countdownOf } from './data/countdown';
+import { saleOf } from './data/sale';
+import useNow from './useNow';
 import Ticket from './Ticket';
 import { ArrowRight } from './icons';
 
@@ -23,14 +25,21 @@ const birthday = artist.birthDate.split('-').reverse().join('.');
 
 const next = upcoming[0];
 
-// นาฬิกาที่อัปเดตทุก 30 วินาที พอสำหรับนับถอยหลังระดับนาที
-function useNow(intervalMs = 30000) {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), intervalMs);
-    return () => clearInterval(timer);
-  }, [intervalMs]);
-  return now;
+// แถบบนสุดของหน้าหลัก ขึ้นเฉพาะตอนมีงานเปิดจองบัตรอยู่ กดแล้วไปหน้ากิจกรรม
+function SaleBanner() {
+  const now = useNow();
+  const selling = upcoming.filter((event) => {
+    const sale = saleOf(event, now);
+    return sale && sale.phase === 'open';
+  });
+  if (selling.length === 0) return null;
+  return (
+    <Link to="/event" className="sale-banner">
+      <b>เปิดจองบัตรอยู่</b>
+      <span>{selling.map((event) => event.title).join(' · ')}</span>
+      <ArrowRight />
+    </Link>
+  );
 }
 
 // การ์ดงานถัดไป: นับถอยหลังถึงเวลาเริ่ม วันที่มีงานสติกเกอร์เปลี่ยนเป็น "วันนี้!"
@@ -54,6 +63,7 @@ function NextEvent({ event }) {
 function Home() {
   return (
     <div className="home">
+      <SaleBanner />
       <section className="home-hero">
         <div className="hero-text">
           <h1 className="hero-name">

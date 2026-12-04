@@ -1,15 +1,27 @@
 import './Ticket.css';
 import React from 'react';
 import { eventDateParts, formatEventDate } from './data/format';
+import { saleOf } from './data/sale';
+import useNow from './useNow';
+import { ArrowRight } from './icons';
 
 // ตั๋วกิจกรรมแปะสมุด: ต้นขั้ววันที่ | รอยปรุ | รายละเอียด + โปสเตอร์
 // tone สลับสีต้นขั้ว/เทป, sticker = ข้อความสติกเกอร์วงกลม (ถ้ามี), past = งานที่ผ่านไปแล้ว
-function Ticket({ event, tone = 'pink', sticker, past = false, as: Tag = 'div' }) {
+// now = เวลาที่ใช้คิดสถานะการจองบัตร (ไว้ใช้ในเทสต์ ปกติใช้นาฬิกาจริง)
+function Ticket({ event, tone = 'pink', sticker, past = false, as: Tag = 'div', now }) {
   const { day, month, year, isRange } = eventDateParts(event);
+  const clock = useNow();
+  const sale = past ? null : saleOf(event, now || clock);
+  const selling = sale && sale.phase === 'open';
+  // ระหว่างเปิดจอง สติกเกอร์ชวนจองแทน "ไปกัน!"
+  const label = sticker && selling ? 'จองเลย!' : sticker;
+  // ลิงก์ซื้อบัตรจาก sale.url: เปิดจองเป็นปุ่มเด่น ยังไม่เปิดเป็นลิงก์ธรรมดา ปิดแล้วซ่อน
+  const buyLink = sale && sale.phase !== 'closed' && event.sale.url;
+  const hasLinks = buyLink || (event.links && event.links.length > 0);
   return (
-    <Tag className={`sheet ticket is-${tone}${past ? ' is-past' : ''}${sticker ? ' has-sticker' : ''}`}>
+    <Tag className={`sheet ticket is-${tone}${past ? ' is-past' : ''}${label ? ' has-sticker' : ''}`}>
       <span className={`tape ${tone === 'sky' ? 'tape-sky tape-right' : 'tape-left'}`} aria-hidden="true" />
-      {sticker && <span className="sticker" aria-hidden="true">{sticker}</span>}
+      {label && <span className="sticker" aria-hidden="true">{label}</span>}
 
       <time
         className={`ticket-stub${isRange ? ' is-range' : ''}`}
@@ -27,6 +39,7 @@ function Ticket({ event, tone = 'pink', sticker, past = false, as: Tag = 'div' }
         <div className="ticket-info">
           <strong className="ticket-title">{event.title}</strong>
           {event.location && <p className="ticket-location">{event.location}</p>}
+          {sale && <p className={`ticket-sale is-${sale.phase}`}>{sale.text}</p>}
           {event.schedule && (
             <ul className="ticket-schedule">
               {event.schedule.map((slot) => <li key={slot}>{slot}</li>)}
@@ -34,9 +47,16 @@ function Ticket({ event, tone = 'pink', sticker, past = false, as: Tag = 'div' }
           )}
           {event.note && <p className="ticket-note">{event.note}</p>}
           <div className="ticket-foot">
-            {event.links && (
+            {hasLinks && (
               <p className="ticket-links">
-                {event.links.map((link) => (
+                {buyLink && (selling ? (
+                  <a href={buyLink} className="buy-button" target="_blank" rel="noopener noreferrer">
+                    ซื้อบัตรเลย <ArrowRight />
+                  </a>
+                ) : (
+                  <a href={buyLink} className="hand-link" target="_blank" rel="noopener noreferrer">ซื้อบัตร</a>
+                ))}
+                {(event.links || []).map((link) => (
                   <a key={link.url} href={link.url} className="hand-link" target="_blank" rel="noopener noreferrer">{link.label}</a>
                 ))}
               </p>

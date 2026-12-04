@@ -202,3 +202,39 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* แถบเปิดจองบัตร: ป้ายชมพูทั้งแถบ ขอบหมึกเหมือนปุ่มซื้อบัตรบนตั๋ว */
+.sale-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--pink);
+  box-shadow: 3px 3px 0 var(--ink);
+  color: var(--ink);
+  font-family: var(--hand);
+  font-weight: 600;
+  font-size: 16px;
+  text-decoration: none;
+  margin-bottom: -24px; /* ชิดส่วนหัวมากกว่าระยะห่างปกติของหน้า */
+}
+
+.sale-banner b {
+  flex: none;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--card);
+  font-weight: 700;
+}
+
+.sale-banner span {
+  flex: 1;
+  min-width: 0;
+}
+
+.sale-banner svg {
+  flex: none;
+}

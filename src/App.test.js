@@ -86,8 +86,10 @@ test('หน้ากิจกรรมแสดงงานจากไฟล�
   render(<App />);
   expect(screen.getByText(/Roadshow/)).toBeInTheDocument();
   expect(screen.getAllByText('MCC Hall, The Mall Lifestore Bangkapi')).toHaveLength(3);
-  expect(screen.getAllByRole('link', { name: 'ซื้อบัตร' })).toHaveLength(2);
-  expect(screen.getAllByAltText(/^โปสเตอร์ /)).toHaveLength(5);
+  // ลิงก์ซื้อบัตรของงานที่มีช่วงจอง (sale) เปลี่ยนตามเวลา จึงนับเฉพาะลิงก์ Eventpop ที่คงที่
+  const eventpop = screen.getAllByRole('link', { name: 'ซื้อบัตร' }).filter((a) => a.href.includes('eventpop'));
+  expect(eventpop).toHaveLength(2);
+  expect(screen.getAllByAltText(/^โปสเตอร์ /)).toHaveLength(6);
 });
 
 test('หน้ารวมเกมมีลิงก์ไปทั้งสองเกม', () => {

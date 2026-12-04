@@ -136,6 +136,7 @@
   margin: 8px 0 0;
   font-size: 15px;
   color: var(--muted);
+  white-space: pre-line; /* ขึ้นบรรทัดใหม่ตาม \n ใน note */
 }
 
 .ticket-foot {
@@ -150,8 +151,71 @@
 .ticket-links {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0 16px;
   margin: 0;
+}
+
+/* ป้ายสถานะการจองบัตร: ยังไม่เปิดสีฟ้า เปิดจองชมพูเข้ม ปิดแล้วสีเทา */
+.ticket-sale {
+  display: inline-block;
+  margin: 8px 0 0;
+  padding: 2px 12px;
+  border-radius: 999px;
+  font-family: var(--hand);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.ticket-sale.is-soon {
+  background: var(--sky-soft);
+  color: var(--sky-deep);
+}
+
+.ticket-sale.is-open {
+  background: var(--pink);
+  color: var(--ink);
+}
+
+.ticket-sale.is-closed {
+  background: #efe8dc;
+  color: var(--muted);
+}
+
+/* ปุ่มซื้อบัตรตอนเปิดจอง: ปุ่มทึบชมพู ขอบหมึก เงาแข็งแบบสติกเกอร์ */
+.buy-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin: 4px 0;
+  padding: 0 18px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--pink);
+  box-shadow: 3px 3px 0 var(--ink);
+  color: var(--ink);
+  font-family: var(--hand);
+  font-weight: 700;
+  font-size: 16px;
+  text-decoration: none;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.buy-button:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.buy-button:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .buy-button {
+    transition: none;
+  }
 }
 
 .ticket-barcode {

@@ -80,6 +80,27 @@
     ]
   },
   {
+    "title": "Luksorn BNK48 & Mail BNK48’s Birthday Fanmeet",
+    "date": "2026-12-20",
+    "location": "The Theater Hall, C Floor, The Bazaar Hotel Bangkok",
+    "schedule": [
+      "17:00 Start"
+    ],
+    "note": "650 THB (Random Seat)\n[สมาชิกที่ขึ้นแสดง]\nLuksorn / Mail / Arlee / Blythe / Cartoon / Grape / Jew / Khowjow / Mint / Mirin / Neen / Praew\nจองผ่าน iAM48 Application 9 ธ.ค. 12:00 – 18 ธ.ค. 12:00 · ได้รูปถ่ายการแสดงเป็นที่ระลึก 1 ภาพ",
+    "sale": {
+      "start": "2026-12-09T12:00",
+      "end": "2026-12-18T12:00",
+      "url": "https://app.bnk48.com/performance"
+    },
+    "poster": "/images/events/luksorn-mail-birthday-fanmeet-2026.jpg",
+    "links": [
+      {
+        "label": "โพสต์ประกาศ",
+        "url": "https://web.facebook.com/share/p/1DjpQfSW19/"
+      }
+    ]
+  },
+  {
     "title": "BNK48 & CGM48 Santy Factory",
     "date": "2026-12-25",
     "endDate": "2026-12-27",
