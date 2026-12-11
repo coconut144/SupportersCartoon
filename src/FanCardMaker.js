@@ -168,7 +168,7 @@ function FanCardMaker() {
             )}
             {note && <p className="fan-card-meta" role="status">{note}</p>}
             <Link to={wishPath(member)} className="hand-link">
-              ลองดูคำอวยพรที่ได้ตอนสแกน QR →
+              ลองดูคำอวยพรที่ได้ตอนสแกน QR
             </Link>
           </div>
           <LookPicker look={member.look} onChange={handleLook} />

@@ -1,5 +1,6 @@
 import { render, screen, within, fireEvent } from '@testing-library/react';
 import App from './App';
+import videos from './data/videos.json';
 
 // เทสต์ในไฟล์นี้ทดสอบหน้าเกียรติบัตร / Heart to Heart ตอนเปิดใช้งาน (ตอนปิดดูที่ features.test.js)
 jest.mock('./features.json', () => ({ certificate: true, hearts: true }));
@@ -16,9 +17,9 @@ afterEach(() => {
 
 test('แสดงเมนูหลักครบทุกหน้า', () => {
   render(<App />);
-  const nav = screen.getByRole('navigation');
+  const nav = screen.getByRole('navigation', { name: 'เมนูหลัก' });
   expect(within(nav).getAllByRole('link').map((link) => link.textContent))
-    .toEqual(['หน้าหลัก', 'กิจกรรม', 'วิดีโอ', 'ติดตาม', 'เกม', 'ซัพพอร์ต']);
+    .toEqual(['Home', 'Events', 'Videos', 'Gallery', 'Games', 'Support']);
 });
 
 test('หน้าแรกแสดงโปรไฟล์ศิลปินจากไฟล์ข้อมูล', () => {
@@ -43,16 +44,32 @@ test('footer แสดงเครดิตกับเลขเวอร์ช�
   expect(within(footer).getByText(`v${require('../package.json').version}`)).toBeInTheDocument();
 });
 
-test('หน้าติดตามแสดงการ์ด Facebook, Instagram, TikTok ของน้อง แบบเดียวกับหน้าซัพพอร์ต', () => {
+test('ลิงก์หน้าติดตามเดิมพากลับหน้าหลัก ที่มีปุ่มติดตามใน Hero', () => {
   window.history.pushState({}, '', '/follow');
   render(<App />);
-  const page = within(screen.getByRole('main'));
-  expect(page.getByRole('heading', { name: 'ช่องทางการติดตาม' })).toBeInTheDocument();
+  expect(window.location.pathname).toBe('/');
+  const follow = within(screen.getByRole('navigation', { name: 'ช่องทางการติดตาม' }));
   ['Facebook', 'Instagram', 'TikTok'].forEach((name) => {
-    expect(page.getByRole('heading', { name: name.toUpperCase() })).toBeInTheDocument();
-    expect(page.getByRole('link', { name })).toHaveAttribute('target', '_blank');
+    expect(follow.getByRole('link', { name: new RegExp(`^${name} `) })).toHaveAttribute('target', '_blank');
   });
-  expect(page.getByText('@cartoon.bnk48office')).toBeInTheDocument();
+});
+
+test('หัวข้อใหญ่ของแต่ละหน้าเป็นภาษาอังกฤษตรงกับเมนู', () => {
+  [['/event', 'Events'], ['/work', 'Videos'], ['/gallery', 'Gallery'], ['/game', 'Games']].forEach(([path, title]) => {
+    window.history.pushState({}, '', path);
+    const { unmount } = render(<App />);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(title);
+    unmount();
+  });
+});
+
+test('หน้าแกลเลอรีขึ้นป้าย Coming Soon', () => {
+  window.history.pushState({}, '', '/gallery');
+  render(<App />);
+  expect(screen.getByRole('heading', { level: 1, name: 'Gallery' })).toBeInTheDocument();
+  expect(screen.getByText('Coming Soon')).toBeInTheDocument();
+  expect(screen.queryByText(/กำลังรวบรวมรูป/)).not.toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Gallery' })).toHaveClass('active');
 });
 
 test('หน้าซัพพอร์ตแสดง QR เข้ากลุ่ม OPC, TikTok และ X แฟนคลับ', () => {
@@ -63,8 +80,13 @@ test('หน้าซัพพอร์ตแสดง QR เข้ากลุ�
   expect(screen.getByText('เข้ากลุ่ม LINE OpenChat ของแฟนคลับ')).toBeInTheDocument();
   expect(screen.getByAltText('QR code เข้ากลุ่ม LINE OpenChat ของแฟนคลับ')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'เข้ากลุ่มใน LINE' })).toHaveAttribute('href', expect.stringMatching(/^https:\/\/line\.me\//));
-  expect(page.getByRole('link', { name: 'TikTok' })).toHaveAttribute('href', 'https://www.tiktok.com/@cartoonbnk48thfc');
-  expect(page.getByRole('link', { name: 'X' })).toHaveAttribute('href', 'https://x.com/cartoonbnk_thfc');
+  expect(page.getByRole('link', { name: /^TikTok / })).toHaveAttribute('href', 'https://www.tiktok.com/@cartoonbnk48thfc');
+  expect(page.getByRole('link', { name: /^X / })).toHaveAttribute('href', 'https://x.com/cartoonbnk_thfc');
+  expect(page.getByRole('link', { name: /^Instagram / })).toHaveAttribute('href', 'https://www.instagram.com/cartoonbnk48thfc/');
+  expect(page.getByRole('link', { name: /^Facebook / })).toHaveAttribute('href', 'https://web.facebook.com/profile.php?id=61577102513045');
+  // ใต้โลโก้แสดงชื่อบัญชี เพจ Facebook ที่ไม่มี @ ใช้ชื่อเพจแทน
+  expect(page.getByText('@cartoonbnk_thfc')).toBeInTheDocument();
+  expect(page.getByText('Cartoon BNK48 Thailand Fanclub')).toBeInTheDocument();
 });
 
 test('หน้าวิดีโอเรียงหมวด Highlight, Music Video, Performance, Variety', () => {
@@ -75,10 +97,23 @@ test('หน้าวิดีโอเรียงหมวด Highlight, Music
   expect(screen.getByTitle('จะยังไงก็รักเธอ (MV full)')).toBeInTheDocument();
 
   // หมวดที่ตั้ง sort: newest เรียงจากวันที่ลงล่าสุดก่อน
+  const newest = videos.categories.filter((c) => c.sort === 'newest').map((c) => c.title);
   document.querySelectorAll('.work-category').forEach((category) => {
+    if (!newest.includes(category.querySelector('h2').textContent)) return;
     const dates = [...category.querySelectorAll('.work-video time')].map((t) => t.getAttribute('datetime'));
     expect(dates).toEqual([...dates].sort().reverse());
   });
+});
+
+test('หมวด Series มีคำอธิบาย ลิงก์ TikTok และตอนของ Season 1', () => {
+  window.history.pushState({}, '', '/work');
+  render(<App />);
+  expect(screen.getByRole('heading', { level: 2, name: 'Series' })).toBeInTheDocument();
+  expect(screen.getByText(/น้องการ์ตูนรับบท Micha/)).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'ดู Season 2 บน TikTok' }))
+    .toHaveAttribute('href', 'https://www.tiktok.com/@shockmegirls.official');
+  expect(screen.getByTitle('Shock Me Girls EP.1 (Season 1)')).toBeInTheDocument();
+  expect(screen.getByTitle('Shock Me Girls EP.10 (Season 1)')).toBeInTheDocument();
 });
 
 test('หน้ากิจกรรมแสดงงานจากไฟล์ข้อมูลพร้อมลิงก์', () => {
@@ -89,7 +124,7 @@ test('หน้ากิจกรรมแสดงงานจากไฟล�
   // ลิงก์ซื้อบัตรของงานที่มีช่วงจอง (sale) เปลี่ยนตามเวลา จึงนับเฉพาะลิงก์ Eventpop ที่คงที่
   const eventpop = screen.getAllByRole('link', { name: 'ซื้อบัตร' }).filter((a) => a.href.includes('eventpop'));
   expect(eventpop).toHaveLength(2);
-  expect(screen.getAllByAltText(/^โปสเตอร์ /)).toHaveLength(6);
+  expect(screen.getAllByAltText(/^โปสเตอร์ /)).toHaveLength(7);
 });
 
 test('หน้ารวมเกมมีลิงก์ไปทั้งสองเกม', () => {
@@ -125,6 +160,35 @@ test('หน้ารวมเกมมีควิซและบัตรแ�
   expect(screen.getByRole('link', { name: /ทำบัตรแฟนคลับ/ })).toHaveAttribute('href', '/game/card');
   expect(screen.getByRole('link', { name: /ทำเกียรติบัตร/ })).toHaveAttribute('href', '/game/certificate');
   expect(screen.getByRole('link', { name: /Heart to Heart/ })).toHaveAttribute('href', '/heart');
+});
+
+test('การ์ดเกมที่ยังไม่เคยเล่น: ปุ่มเริ่มเล่น และปุ่มเด่นสีชมพูมีใบเดียว', () => {
+  window.localStorage.clear();
+  window.history.pushState({}, '', '/game');
+  const { container } = render(<App />);
+  const naamtok = screen.getByRole('link', { name: /น้ำตกไม่ผัก/ });
+  expect(within(naamtok).getByText('เริ่มเล่น')).toHaveClass('game-cta--primary');
+  expect(within(naamtok).queryByText('ใหม่')).not.toBeInTheDocument();
+  expect(within(screen.getByRole('link', { name: /รู้จักน้องการ์ตูนแค่ไหน/ })).getByText('เริ่มทำควิซ')).toBeInTheDocument();
+  expect(within(screen.getByRole('link', { name: /ทำบัตรแฟนคลับ/ })).getByText('สร้างบัตร')).toBeInTheDocument();
+  expect(container.querySelectorAll('.game-cta--primary')).toHaveLength(1);
+});
+
+test('การ์ดเกมที่เคยเล่นแล้ว: ปุ่มเล่นอีกรอบ ปุ่มเด่นย้ายไปการ์ดถัดไปที่ยังไม่เคยเล่น', () => {
+  window.localStorage.clear();
+  window.localStorage.setItem('naamtok-best', '870');
+  window.localStorage.setItem('quiz-best', '9');
+  window.history.pushState({}, '', '/game');
+  const { container } = render(<App />);
+  const naamtok = screen.getByRole('link', { name: /น้ำตกไม่ผัก/ });
+  expect(within(naamtok).getByText('เล่นอีกรอบ')).not.toHaveClass('game-cta--primary');
+  const quiz = screen.getByRole('link', { name: /รู้จักน้องการ์ตูนแค่ไหน/ });
+  expect(within(quiz).getByText('ทำอีกรอบ')).toBeInTheDocument();
+  expect(within(quiz).getByText('เกือบเต็มแล้ว!')).toBeInTheDocument();
+  const primary = container.querySelectorAll('.game-cta--primary');
+  expect(primary).toHaveLength(1);
+  expect(primary[0].closest('a')).toHaveAttribute('href', '/game/next-girls');
+  window.localStorage.clear();
 });
 
 test('ควิซเล่นได้ครบ 10 ข้อแล้วได้ระดับแฟน', () => {

@@ -138,28 +138,29 @@
   border-radius: 8px;
   background: var(--pink);
   color: var(--ink);
-  box-shadow: 3px 3px 0 var(--ink);
   font-family: var(--display);
   font-weight: 600;
   font-size: 16px;
   cursor: pointer;
-  transition: transform 0.12s, box-shadow 0.12s;
+  transition: background-color 0.12s ease;
 }
 
 .game-btn:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0 var(--ink);
+  background: color-mix(in srgb, var(--pink) 82%, white);
 }
 
 .game-btn:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--ink);
+  background: color-mix(in srgb, var(--pink) 88%, var(--ink));
 }
 
 .game-btn-secondary {
   background: var(--card);
   border: 1.5px solid var(--ink);
-  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.game-btn-secondary:hover,
+.game-btn-secondary:active {
+  background: var(--pink-soft);
 }
 
 /* จอเล็ก: ย่อกล่องข้อความให้พอดีกรอบเกม */
@@ -191,11 +192,6 @@
   .game-btn {
     transition: none;
   }
-
-  .game-btn:hover,
-  .game-btn:active {
-    transform: none;
-  }
 }
 
 /* ================== หน้ารวมเกม ================== */
@@ -212,61 +208,107 @@
   flex: 1 1 280px;
 }
 
-.game-list li:nth-child(odd) { transform: rotate(-0.6deg); }
-.game-list li:nth-child(even) { transform: rotate(0.6deg); }
-
-.game-list a {
+/* การ์ดเกม: ทั้งใบเป็นลิงก์ ชี้แล้วขอบเข้มขึ้น (ไม่ยก ไม่เพิ่มเงา) */
+.game-card {
   display: flex;
   flex-direction: column;
   gap: 6px;
   height: 100%;
   padding: 22px;
+  color: var(--ink);
   text-decoration: none;
-  transition: transform 0.12s;
+  transition: border-color 0.12s ease;
 }
 
-.game-list a:hover {
-  transform: translateY(-3px);
+.game-card:hover {
+  border-color: var(--ink);
 }
 
-.game-list strong {
+.game-card:focus-visible {
+  outline: 3px solid var(--sky);
+  outline-offset: 3px;
+}
+
+.game-card-title {
   font-family: var(--display);
   font-size: 1.35rem;
   font-weight: 800;
   line-height: 1.3;
 }
 
-.game-list span {
+.game-card-desc {
   color: var(--muted);
 }
 
-.game-list .game-list-play {
-  margin-top: auto;
-  padding-top: 8px;
-  font-family: var(--hand);
-  font-weight: 600;
-  font-size: 16px;
-  color: var(--sky-deep);
-}
-
-.game-list .game-list-best {
+.game-card-best {
   font-family: var(--hand);
   font-weight: 600;
   color: var(--pink-deep);
 }
 
-.game-list .game-list-stats {
+.game-card-stats {
   font-family: var(--mono);
   font-size: 12px;
+  color: var(--muted);
+}
+
+/* ดันปุ่มลงล่างสุด การ์ดในแถวเดียวกันปุ่มจะอยู่ระดับเดียวกัน */
+.game-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+/* ปุ่มขอบเส้น ไม่มีเงา ไม่มีไอคอน ชี้การ์ดแล้วเปลี่ยนสีพื้น */
+.game-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 18px;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 500;
+  transition: background-color 0.12s ease;
+}
+
+.game-card:hover .game-cta {
+  background: var(--pink-soft);
+}
+
+/* ปุ่มเด่น: การ์ดที่ยังไม่เคยลอง ใช้ได้ทีละใบในหน้า */
+.game-cta--primary {
+  border-color: var(--pink);
+  background: var(--pink);
+}
+
+.game-card:hover .game-cta--primary {
+  background: color-mix(in srgb, var(--pink) 82%, white);
+}
+
+/* ป้ายเล็กข้างปุ่ม */
+.game-badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.game-badge--sky {
+  background: var(--sky-soft);
+  color: var(--sky-deep);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .game-list a {
+  .game-card,
+  .game-cta {
     transition: none;
-  }
-
-  .game-list a:hover {
-    transform: none;
   }
 }
 
@@ -538,18 +580,16 @@
   border-radius: 10px;
   background: var(--card);
   color: var(--ink);
-  box-shadow: 2px 2px 0 var(--ink);
   font-family: var(--display);
   font-weight: 500;
   font-size: 16px;
   line-height: 1.35;
   cursor: pointer;
-  transition: transform 0.12s, box-shadow 0.12s;
+  transition: background-color 0.12s ease;
 }
 
 .quiz-choice:hover:not(:disabled) {
-  transform: translate(-1px, -1px);
-  box-shadow: 3px 3px 0 var(--ink);
+  background: var(--pink-soft);
 }
 
 .quiz-choice.is-correct {
@@ -569,7 +609,6 @@
 .quiz-choice:disabled {
   opacity: 0.55;
   cursor: default;
-  box-shadow: none;
 }
 
 .quiz-feedback {
@@ -730,7 +769,6 @@
 .look-choice.is-on {
   border-color: var(--ink);
   background: var(--pink-soft);
-  box-shadow: 2px 2px 0 var(--ink);
   font-weight: 600;
 }
 

@@ -4,8 +4,8 @@ import { BrowserRouter as Router, Routes, Route, Navigate, NavLink, Link } from 
 import Home from './Home';
 import Event from './Event';
 import Work from './Work';
+import Gallery from './Gallery';
 import Support from './Support';
-import Follow from './Follow';
 import GameHub from './GameHub';
 import NaamtokGame from './NaamtokGame';
 import NextGirlsGame from './NextGirlsGame';
@@ -31,13 +31,13 @@ function App() {
         <header className="main-header">
           <Link to="/" className="site-name">Cartoon<small aria-hidden="true">♡ fan site</small></Link>
 
-          <nav className="main-nav">
-            <NavLink to="/" end className="nav-link">หน้าหลัก</NavLink>
-            <NavLink to="/event" className="nav-link">กิจกรรม</NavLink>
-            <NavLink to="/work" className="nav-link">วิดีโอ</NavLink>
-            <NavLink to="/follow" className="nav-link">ติดตาม</NavLink>
-            <NavLink to="/game" className="nav-link">เกม</NavLink>
-            <NavLink to="/support" className="nav-link">ซัพพอร์ต</NavLink>
+          <nav className="main-nav" aria-label="เมนูหลัก">
+            <NavLink to="/" end className="nav-link">Home</NavLink>
+            <NavLink to="/event" className="nav-link">Events</NavLink>
+            <NavLink to="/work" className="nav-link">Videos</NavLink>
+            <NavLink to="/gallery" className="nav-link">Gallery</NavLink>
+            <NavLink to="/game" className="nav-link">Games</NavLink>
+            <NavLink to="/support" className="nav-link">Support</NavLink>
           </nav>
         </header>
 
@@ -47,8 +47,10 @@ function App() {
             <Route path="/" element={<Home />} />
             <Route path="/event" element={<Event />} />
             <Route path="/work" element={<Work />} />
+            <Route path="/gallery" element={<Gallery />} />
             <Route path="/support" element={<Support />} />
-            <Route path="/follow" element={<Follow />} />
+            {/* หน้าติดตามเดิมย้ายไปเป็นปุ่มใน Hero หน้าหลัก ลิงก์เก่าพากลับหน้าหลัก */}
+            <Route path="/follow" element={<Navigate to="/" replace />} />
             <Route path="/game" element={<GameHub />} />
             <Route path="/game/naamtok" element={<NaamtokGame />} />
             <Route path="/game/next-girls" element={<NextGirlsGame />} />

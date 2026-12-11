@@ -21,7 +21,7 @@ function Work() {
 
   return (
     <section className="section">
-      <h1 className="page-title">วิดีโอ</h1>
+      <h1 className="page-title">Videos</h1>
 
       <div className="chips" role="group" aria-label="กรองตามหมวด">
         {filters.map((name) => (
@@ -40,6 +40,16 @@ function Work() {
       {shown.map((category) => (
         <div key={category.title} className="work-category">
           <h2 className="hand-title work-category-title">{category.title}</h2>
+          {category.note && <p className="work-category-note">{category.note}</p>}
+          {category.links && (
+            <p className="work-category-links">
+              {category.links.map((link) => (
+                <a key={link.url} href={link.url} className="hand-link" target="_blank" rel="noopener noreferrer">
+                  {link.label}
+                </a>
+              ))}
+            </p>
+          )}
 
           <div className="work-videos-grid">
             {itemsOf(category).map((video) => (

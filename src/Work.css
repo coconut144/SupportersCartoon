@@ -3,15 +3,15 @@
   margin-bottom: 22px;
 }
 
+/* คลิปขนาดเท่ากันทุกใบ แถวสุดท้ายที่ไม่เต็มก็ไม่ยืดเต็มแถว */
 .work-videos-grid {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 28px 20px;
 }
 
 .work-video {
-  flex: 1 1 260px;
-  max-width: 100%;
+  min-width: 0;
   margin: 0;
   padding: 12px 12px 16px;
   border-radius: 6px;
@@ -77,4 +77,22 @@
 
 .tag-sky {
   color: var(--sky-deep);
+}
+
+/* คำอธิบายและลิงก์ใต้หัวข้อหมวด (เช่น ซีรีส์ที่ออนแอร์ที่อื่น) */
+.work-category .work-category-title:has(+ .work-category-note) {
+  margin-bottom: 10px;
+}
+
+.work-category-note {
+  margin: 0 0 8px;
+  color: var(--muted);
+  white-space: pre-line;
+}
+
+.work-category-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0 0 24px;
 }

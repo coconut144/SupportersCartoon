@@ -35,7 +35,7 @@ function WishPage() {
         <Link to="/game/card" className="game-btn game-btn-secondary">ทำบัตรของคุณบ้าง</Link>
       </div>
       <p className="wish-more">
-        <Link to="/" className="hand-link">ไปดูเว็บน้องการ์ตูน →</Link>
+        <Link to="/" className="hand-link">ไปดูเว็บน้องการ์ตูน</Link>
       </p>
     </section>
   );

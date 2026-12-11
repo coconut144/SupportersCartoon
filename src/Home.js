@@ -5,10 +5,9 @@ import artist from './data/artist.json';
 import { upcoming } from './data/events';
 import { formatDate } from './data/format';
 import { countdownOf } from './data/countdown';
-import { saleOf } from './data/sale';
 import useNow from './useNow';
 import Ticket from './Ticket';
-import { ArrowRight } from './icons';
+import FollowLinks from './FollowLinks';
 
 const facts = [
   { label: 'วันเกิด', text: formatDate(artist.birthDate, 'th-TH', 'long') },
@@ -25,23 +24,6 @@ const birthday = artist.birthDate.split('-').reverse().join('.');
 
 const next = upcoming[0];
 
-// แถบบนสุดของหน้าหลัก ขึ้นเฉพาะตอนมีงานเปิดจองบัตรอยู่ กดแล้วไปหน้ากิจกรรม
-function SaleBanner() {
-  const now = useNow();
-  const selling = upcoming.filter((event) => {
-    const sale = saleOf(event, now);
-    return sale && sale.phase === 'open';
-  });
-  if (selling.length === 0) return null;
-  return (
-    <Link to="/event" className="sale-banner">
-      <b>เปิดจองบัตรอยู่</b>
-      <span>{selling.map((event) => event.title).join(' · ')}</span>
-      <ArrowRight />
-    </Link>
-  );
-}
-
 // การ์ดงานถัดไป: นับถอยหลังถึงเวลาเริ่ม วันที่มีงานสติกเกอร์เปลี่ยนเป็น "วันนี้!"
 function NextEvent({ event }) {
   const countdown = countdownOf(event, useNow());
@@ -54,7 +36,7 @@ function NextEvent({ event }) {
             <span aria-hidden="true">⏳</span> {countdown.text}
           </p>
         )}
-        <Link to="/event" className="hand-link">ดูตั๋วทั้งหมด <ArrowRight /></Link>
+        <Link to="/event" className="hand-link">ดูตั๋วทั้งหมด</Link>
       </div>
     </>
   );
@@ -63,7 +45,6 @@ function NextEvent({ event }) {
 function Home() {
   return (
     <div className="home">
-      <SaleBanner />
       <section className="home-hero">
         <div className="hero-text">
           <h1 className="hero-name">
@@ -74,6 +55,7 @@ function Home() {
             <b>MEMBER</b>
             <span>{memberNo && `NO.${memberNo} · `}{birthday}</span>
           </p>
+          <FollowLinks />
         </div>
 
         <figure className="polaroid">

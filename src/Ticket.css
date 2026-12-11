@@ -139,21 +139,30 @@
   white-space: pre-line; /* ขึ้นบรรทัดใหม่ตาม \n ใน note */
 }
 
-.ticket-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  margin-top: 8px;
-}
-
 .ticket-links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 16px;
-  margin: 0;
+  gap: 4px 16px;
+  margin: 8px 0 0;
+}
+
+/* แฮชแท็กของงาน ตัวเล็กสีฟ้า กดแล้วไปหน้าแฮชแท็ก */
+.ticket-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+
+.ticket-tags a {
+  color: var(--sky-deep);
+  text-decoration: none;
+}
+
+.ticket-tags a:hover {
+  text-decoration: underline;
 }
 
 /* ป้ายสถานะการจองบัตร: ยังไม่เปิดสีฟ้า เปิดจองชมพูเข้ม ปิดแล้วสีเทา */
@@ -182,7 +191,7 @@
   color: var(--muted);
 }
 
-/* ปุ่มซื้อบัตรตอนเปิดจอง: ปุ่มทึบชมพู ขอบหมึก เงาแข็งแบบสติกเกอร์ */
+/* ปุ่มซื้อบัตรตอนเปิดจอง: ปุ่มทึบชมพู ขอบหมึก ไม่มีเงา ชี้แล้วสีสว่างขึ้น */
 .buy-button {
   display: inline-flex;
   align-items: center;
@@ -193,39 +202,26 @@
   border: 2px solid var(--ink);
   border-radius: 999px;
   background: var(--pink);
-  box-shadow: 3px 3px 0 var(--ink);
   color: var(--ink);
   font-family: var(--hand);
   font-weight: 700;
   font-size: 16px;
   text-decoration: none;
-  transition: transform 0.15s, box-shadow 0.15s;
+  transition: background-color 0.15s ease;
 }
 
 .buy-button:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0 var(--ink);
+  background: color-mix(in srgb, var(--pink) 82%, white);
 }
 
 .buy-button:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--ink);
+  background: color-mix(in srgb, var(--pink) 88%, var(--ink));
 }
 
 @media (prefers-reduced-motion: reduce) {
   .buy-button {
     transition: none;
   }
-}
-
-.ticket-barcode {
-  width: 110px;
-  height: 20px;
-  opacity: 0.7;
-  background: repeating-linear-gradient(90deg,
-    var(--ink) 0 2px, transparent 2px 4px,
-    var(--ink) 4px 5px, transparent 5px 8px,
-    var(--ink) 8px 11px, transparent 11px 13px);
 }
 
 /* โปสเตอร์เป็นรูปเล็กติดในตั๋ว กดแล้วเปิดรูปเต็ม */

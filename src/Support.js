@@ -2,20 +2,14 @@ import './Section.css';
 import './Support.css';
 import React from 'react';
 import channels from './data/support.json';
-import { ArrowRight, MusicNote, Cross, Camera, ThumbUp } from './icons';
+import { BrandIcon } from './BrandIcon';
 
-// ช่องทางที่มี QR เป็นบัตรเข้ากลุ่มใบใหญ่ด้านบน ส่วนช่องทางที่มีแค่ลิงก์เป็นกระดาษแผ่นเล็กวางข้างกัน
+// ช่องทางที่มี QR เป็นบัตรเข้ากลุ่มใบใหญ่ด้านบน ส่วนช่องทางที่มีแค่ลิงก์เป็นแถวโลโก้พร้อมชื่อบัญชี
 const withQr = channels.filter((channel) => channel.qr);
 const linkOnly = channels.filter((channel) => !channel.qr);
 
-// แยกชื่อบัญชี (@...) ท้ายคำอธิบายออกมาแสดงเด่น ๆ
-const splitHandle = (text) => {
-  const match = text.match(/^(.*?)\s*(@\S+)$/);
-  return match ? { text: match[1], handle: match[2] } : { text, handle: null };
-};
-
-const ICONS = { X: Cross, INSTAGRAM: Camera, FACEBOOK: ThumbUp };
-const iconOf = (title) => { const Icon = ICONS[title.toUpperCase()] || MusicNote; return <Icon />; };
+// ชื่อที่แสดงใต้โลโก้: ใช้ handle ในไฟล์ข้อมูลถ้ามี (เช่นเพจ Facebook ที่ไม่มี @) ไม่งั้นดึง @... ท้ายคำอธิบาย
+const handleOf = (channel) => channel.handle || (channel.description.match(/@\S+$/) || [channel.label])[0];
 
 function QrChannel({ channel }) {
   const [first, ...rest] = channel.title.split(' ');
@@ -29,7 +23,7 @@ function QrChannel({ channel }) {
         <p className="support-desc">{channel.description}</p>
         {channel.url && (
           <a href={channel.url} className="btn" target="_blank" rel="noopener noreferrer">
-            {channel.label} <ArrowRight />
+            {channel.label}
           </a>
         )}
       </div>
@@ -44,36 +38,40 @@ function QrChannel({ channel }) {
   );
 }
 
-// การ์ดช่องทางติดตาม 1 ใบ ใช้ทั้งหน้าซัพพอร์ตและ footer
-export function LinkChannel({ channel, tone }) {
-  const { text, handle } = splitHandle(channel.description);
+// โลโก้วงกลมสีแบรนด์ 1 อัน พร้อมชื่อบัญชีด้านล่าง กดได้ทั้งก้อน
+function SocialLink({ channel }) {
+  const handle = handleOf(channel);
   return (
-    <div className={`sheet support-card is-${tone}`}>
-      <span className={`tape ${tone === 'sky' ? 'tape-sky tape-right' : 'tape-left'}`} aria-hidden="true" />
-      <span className="support-icon">{iconOf(channel.title)}</span>
-      <h3 className="support-card-title">{channel.title}</h3>
-      <p className="support-card-text">{text}</p>
-      {handle && <p className="support-handle">{handle}</p>}
-      <a href={channel.url} className="btn btn-outline" target="_blank" rel="noopener noreferrer">{channel.label}</a>
-    </div>
+    <li>
+      <a
+        href={channel.url}
+        className="support-social"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${channel.label} ${handle} (เปิดในแท็บใหม่)`}
+      >
+        <span className={`support-social-icon brand-circle brand-circle--${channel.title.toLowerCase()}`}>
+          <BrandIcon id={channel.title.toLowerCase()} size={28} />
+        </span>
+        <span className="support-social-handle">{handle}</span>
+      </a>
+    </li>
   );
 }
 
 function Support() {
   return (
     <section className="section">
-      {withQr.length === 0 && <h1 className="visually-hidden">ซัพพอร์ตน้อง</h1>}
+      {withQr.length === 0 && <h1 className="visually-hidden">Support</h1>}
 
       {withQr.map((channel) => <QrChannel key={channel.title} channel={channel} />)}
 
       {linkOnly.length > 0 && (
         <div>
-          <h2 className="hand-title">ติดตามแฟนคลับ</h2>
-          <div className="support-row">
-            {linkOnly.map((channel, index) => (
-              <LinkChannel key={channel.title} channel={channel} tone={index % 2 ? 'sky' : 'pink'} />
-            ))}
-          </div>
+          <h2 className="hand-title">ช่องทางบ้านแฟนคลับ</h2>
+          <ul className="support-socials">
+            {linkOnly.map((channel) => <SocialLink key={channel.title} channel={channel} />)}
+          </ul>
         </div>
       )}
     </section>

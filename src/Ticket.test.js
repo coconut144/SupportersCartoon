@@ -21,7 +21,7 @@ test('ระหว่างเปิดจอง: ปุ่มซื้อบั
   expect(screen.getByText('เปิดจองแล้ว · ปิด 18 ธ.ค. 12:00')).toHaveClass('is-open');
   const links = screen.getAllByRole('link');
   expect(links[0]).toHaveClass('buy-button');
-  expect(links[0]).toHaveTextContent('ซื้อบัตรเลย');
+  expect(links[0]).toHaveTextContent('ซื้อบัตร');
   expect(links[0]).toHaveAttribute('href', 'https://example.com/tickets');
   expect(screen.getByText('จองเลย!')).toHaveClass('sticker');
   expect(screen.queryByText('ไปกัน!')).not.toBeInTheDocument();
@@ -37,4 +37,10 @@ test('หลังปิดจอง: ป้ายปิดจองแล้ว
 test('ตั๋วที่ผ่านไปแล้วไม่แสดงสถานะการจอง', () => {
   render(<Ticket event={event} past now={at('2026-12-21T09:00')} />);
   expect(screen.queryByText('ปิดจองแล้ว')).not.toBeInTheDocument();
+});
+
+test('แฮชแท็กของงานลิงก์ไปหน้าแฮชแท็กบน Facebook', () => {
+  render(<Ticket event={{ ...event, hashtags: ['#BNK48ChildrensDay2027'] }} now={at('2026-12-05T09:00')} />);
+  expect(screen.getByRole('link', { name: '#BNK48ChildrensDay2027' }))
+    .toHaveAttribute('href', 'https://web.facebook.com/hashtag/bnk48childrensday2027');
 });

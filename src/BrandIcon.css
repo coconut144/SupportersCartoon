@@ -1,0 +1,22 @@
+/* วงกลมสีประจำแบรนด์ โลโก้สีขาว (ขนาดกำหนดจากที่ที่เอาไปใช้) */
+.brand-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #fff;
+}
+
+.brand-circle--facebook {
+  background: #1877f2;
+}
+
+/* ไล่สีจากมุมล่างซ้าย (เหลืองส้ม) ไปมุมบนขวา (ม่วง) แบบโลโก้ Instagram */
+.brand-circle--instagram {
+  background: linear-gradient(45deg, #fdc468 0%, #f77737 25%, #e1306c 55%, #c13584 75%, #833ab4 100%);
+}
+
+.brand-circle--tiktok,
+.brand-circle--x {
+  background: #000;
+}

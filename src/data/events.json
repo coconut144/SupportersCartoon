@@ -105,12 +105,32 @@
     "date": "2026-12-25",
     "endDate": "2026-12-27",
     "location": "MCC Hall, The Mall Lifestore Bangkapi (Bangkok)",
-    "note": "งานคริสต์มาส 3 วัน 25–27 ธ.ค. 2026 · ตารางกิจกรรมและรายละเอียด ติดตามเร็ว ๆ นี้",
+    "note": "3 วัน 25–27 ธ.ค. 2026 · ตารางกิจกรรมและรายละเอียด ติดตามเร็ว ๆ นี้",
+    "hashtags": [
+      "#BNK48CGM48SantyFactory"
+    ],
     "poster": "/images/events/santy-factory-2026.jpg",
     "links": [
       {
         "label": "โพสต์ประกาศ",
         "url": "https://web.facebook.com/share/p/1H1aJ6J4pT/"
+      }
+    ]
+  },
+  {
+    "title": "BNK48 Children’s Day Event: สัปดาห์วิชาการ",
+    "date": "2027-01-08",
+    "endDate": "2027-01-10",
+    "location": "Avenue A, G Floor, MBK Center (Bangkok)",
+    "note": "3 วัน 8–10 ม.ค. 2027 · ตารางกิจกรรมและรายละเอียด ติดตามเร็ว ๆ นี้",
+    "hashtags": [
+      "#BNK48ChildrensDay2027"
+    ],
+    "poster": "/images/events/childrens-day-2027.jpg",
+    "links": [
+      {
+        "label": "โพสต์ประกาศ",
+        "url": "https://web.facebook.com/share/p/1ETRvF792c/"
       }
     ]
   }

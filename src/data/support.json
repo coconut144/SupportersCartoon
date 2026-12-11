@@ -13,9 +13,22 @@
     "label": "TikTok"
   },
   {
+    "title": "INSTAGRAM",
+    "description": "ติดตาม Instagram ของแฟนคลับ @cartoonbnk48thfc",
+    "url": "https://www.instagram.com/cartoonbnk48thfc/",
+    "label": "Instagram"
+  },
+  {
     "title": "X",
     "description": "ติดตาม X ของแฟนคลับ @cartoonbnk_thfc",
     "url": "https://x.com/cartoonbnk_thfc",
     "label": "X"
+  },
+  {
+    "title": "FACEBOOK",
+    "description": "ติดตามเพจ Facebook ของแฟนคลับ Cartoon BNK48 Thailand Fanclub",
+    "url": "https://web.facebook.com/profile.php?id=61577102513045",
+    "label": "Facebook",
+    "handle": "Cartoon BNK48 Thailand Fanclub"
   }
 ]

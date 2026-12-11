@@ -3,7 +3,9 @@ import React from 'react';
 import { eventDateParts, formatEventDate } from './data/format';
 import { saleOf } from './data/sale';
 import useNow from './useNow';
-import { ArrowRight } from './icons';
+
+// แฮชแท็กของงาน (#BNK48ChildrensDay2027) ลิงก์ไปหน้าแฮชแท็กบน Facebook
+const hashtagUrl = (tag) => `https://web.facebook.com/hashtag/${encodeURIComponent(tag.replace(/^#/, '').toLowerCase())}`;
 
 // ตั๋วกิจกรรมแปะสมุด: ต้นขั้ววันที่ | รอยปรุ | รายละเอียด + โปสเตอร์
 // tone สลับสีต้นขั้ว/เทป, sticker = ข้อความสติกเกอร์วงกลม (ถ้ามี), past = งานที่ผ่านไปแล้ว
@@ -46,23 +48,27 @@ function Ticket({ event, tone = 'pink', sticker, past = false, as: Tag = 'div', 
             </ul>
           )}
           {event.note && <p className="ticket-note">{event.note}</p>}
-          <div className="ticket-foot">
-            {hasLinks && (
-              <p className="ticket-links">
-                {buyLink && (selling ? (
-                  <a href={buyLink} className="buy-button" target="_blank" rel="noopener noreferrer">
-                    ซื้อบัตรเลย <ArrowRight />
-                  </a>
-                ) : (
-                  <a href={buyLink} className="hand-link" target="_blank" rel="noopener noreferrer">ซื้อบัตร</a>
-                ))}
-                {(event.links || []).map((link) => (
-                  <a key={link.url} href={link.url} className="hand-link" target="_blank" rel="noopener noreferrer">{link.label}</a>
-                ))}
-              </p>
-            )}
-            <span className="ticket-barcode" aria-hidden="true" />
-          </div>
+          {event.hashtags && (
+            <p className="ticket-tags">
+              {event.hashtags.map((tag) => (
+                <a key={tag} href={hashtagUrl(tag)} target="_blank" rel="noopener noreferrer">{tag}</a>
+              ))}
+            </p>
+          )}
+          {hasLinks && (
+            <p className="ticket-links">
+              {buyLink && (selling ? (
+                <a href={buyLink} className="buy-button" target="_blank" rel="noopener noreferrer">
+                  ซื้อบัตร
+                </a>
+              ) : (
+                <a href={buyLink} className="hand-link" target="_blank" rel="noopener noreferrer">ซื้อบัตร</a>
+              ))}
+              {(event.links || []).map((link) => (
+                <a key={link.url} href={link.url} className="hand-link" target="_blank" rel="noopener noreferrer">{link.label}</a>
+              ))}
+            </p>
+          )}
         </div>
 
         {event.poster && (

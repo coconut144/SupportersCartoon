@@ -25,7 +25,7 @@ function TicketList({ items, isPast = false }) {
 function Event() {
   return (
     <section className="section">
-      <h1 className="page-title">กิจกรรม</h1>
+      <h1 className="page-title">Events</h1>
 
       <div>
         <h2 className="hand-title">ตั๋วที่กำลังจะใช้</h2>

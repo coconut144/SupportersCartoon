@@ -1,0 +1,90 @@
+/* แถบปุ่มติดตามใน Hero: วงกลมสีแบรนด์ล้วน ไม่มีกรอบ (สีอยู่ใน BrandIcon.css) */
+.follow-links {
+  margin-top: 20px;
+}
+
+/* ข้อความกำกับเล็ก ๆ ว่าเป็นบัญชีทางการของน้อง ไม่ใช่บัญชีแฟนคลับ */
+.follow-links__label {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.follow-links__heart {
+  color: var(--pink-deep);
+}
+
+.follow-links__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* วงกลม 48px (พื้นที่กดเกิน 44px) */
+.follow-pill {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  text-decoration: none;
+  transition: transform 0.15s ease;
+}
+
+.follow-pill:hover {
+  transform: translateY(-2px);
+}
+
+.follow-pill:active {
+  transform: translateY(1px);
+}
+
+.follow-pill:focus-visible {
+  outline: 3px solid var(--sky);
+  outline-offset: 3px;
+}
+
+/* ป้ายชื่อบัญชีเหนือปุ่ม ขึ้นตอนชี้เมาส์หรือโฟกัสด้วยคีย์บอร์ด
+   ชิดซ้ายกับปุ่ม (ไม่จัดกลาง) ป้ายของปุ่มแรกจะได้ไม่ล้นขอบจอซ้ายบนมือถือ */
+.follow-pill__tip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+/* ลูกศรชี้ลงหาปุ่ม */
+.follow-pill__tip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 20px; /* ตรงกลางปุ่ม 48px */
+  border: 4px solid transparent;
+  border-top-color: var(--ink);
+}
+
+.follow-pill:hover .follow-pill__tip,
+.follow-pill:focus-visible .follow-pill__tip {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .follow-pill,
+  .follow-pill__tip {
+    transition: none;
+  }
+}
