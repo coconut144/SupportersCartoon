@@ -17,3 +17,8 @@ main {
   flex: 1 0 auto;
   width: 100%;
 }
+
+/* หัวเว็บติดด้านบนจอ: เลื่อนไปที่ลิงก์ #... หรือ scrollIntoView ให้หยุดใต้หัวเว็บ ไม่โดนบัง */
+html {
+  scroll-padding-top: calc(var(--header-h, 0px) + 8px);
+}

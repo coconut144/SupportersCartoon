@@ -805,7 +805,7 @@
 
   .fan-card-studio .fan-card-result {
     position: sticky;
-    top: 16px;
+    top: calc(var(--header-h, 0px) + 16px);
   }
 }
 
@@ -1060,7 +1060,7 @@
 
   .cert-result {
     position: sticky;
-    top: 16px;
+    top: calc(var(--header-h, 0px) + 16px);
   }
 }
 
@@ -1361,6 +1361,6 @@
 
   .heart-preview {
     position: sticky;
-    top: 16px;
+    top: calc(var(--header-h, 0px) + 16px);
   }
 }

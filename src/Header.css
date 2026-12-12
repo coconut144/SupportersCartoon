@@ -1,9 +1,15 @@
-/* หัวเว็บ: ชื่อเว็บ + ลายมือเล็ก ๆ ซ้าย เมนูแบบปากกาไฮไลต์ขวา */
+/* หัวเว็บ: ชื่อเว็บ + ลายมือเล็ก ๆ ซ้าย เมนูแบบปากกาไฮไลต์ขวา
+   ติดด้านบนจอตลอด (sticky) แถบเต็มความกว้าง เนื้อหาข้างในยังกว้างไม่เกิน 880px เท่าเดิม
+   ความสูงจริงของหัวเว็บเก็บไว้ใน --header-h (App.js วัดให้) ให้ส่วนอื่นเว้นที่ไม่โดนบัง */
 .main-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
   width: 100%;
-  max-width: 880px;
-  margin: 0 auto;
-  padding: 24px 20px 8px;
+  margin: 0;
+  padding: 16px max(20px, calc((100% - 840px) / 2)) 6px;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -64,8 +70,14 @@
   background: linear-gradient(transparent 58%, var(--pink-soft) 58%, var(--pink-soft) 88%, transparent 88%);
 }
 
-/* จอแคบ: เมนูลงไปอยู่แถวใต้ชื่อเว็บ เต็มความกว้าง */
+/* จอแคบ: เมนูลงไปอยู่แถวใต้ชื่อเว็บ เต็มความกว้าง ระยะบนล่างน้อยลง หัวเว็บจะไม่กินจอ */
 @media (max-width: 560px) {
+  .main-header {
+    padding-top: 14px;
+    padding-bottom: 2px;
+    row-gap: 6px;
+  }
+
   .main-nav {
     width: 100%;
     justify-content: space-between;

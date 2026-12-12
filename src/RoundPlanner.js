@@ -81,21 +81,31 @@ export function planTotals(plan, picks) {
 // สีของแต่ละวันในรูป (ตรงกับแท็บ: แดง เขียว ทอง)
 const IMAGE_DAY_COLORS = ['#b3122e', '#1f6b45', '#8a5f00'];
 
-// ช่วงวันของงาน: 25–27 ธ.ค. 2026
-function dateRange(plan) {
-  const first = new Date(plan.days[0].date);
-  const last = new Date(plan.days[plan.days.length - 1].date);
+// วันที่เลือกไปหาน้อง: ติดกันเป็นช่วง (25–26 ธ.ค. 2026) ไม่ติดกันคั่นด้วยจุลภาค (25, 27 ธ.ค. 2026)
+export function pickedDates(isoDates) {
+  if (isoDates.length === 0) return '';
+  const dates = isoDates.map((iso) => new Date(iso));
+  const last = dates[dates.length - 1];
+  const sameMonth = dates.every((d) => d.getUTCMonth() === last.getUTCMonth());
   const short = (d) => d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-  const head = first.getUTCMonth() === last.getUTCMonth() ? String(first.getUTCDate()) : short(first);
-  return `${first.getTime() === last.getTime() ? '' : `${head}–`}${short(last)} ${last.getUTCFullYear()}`;
+  const label = (d) => (sameMonth ? String(d.getUTCDate()) : short(d));
+  const DAY = 24 * 60 * 60 * 1000;
+  const consecutive = dates.every((d, i) => i === 0 || d - dates[i - 1] === DAY);
+  let days;
+  if (dates.length === 1) days = label(last);
+  else if (consecutive) days = `${label(dates[0])}–${label(last)}`;
+  else days = dates.map(label).join(', ');
+  const month = sameMonth ? ` ${last.toLocaleDateString('th-TH', { month: 'short', timeZone: 'UTC' })}` : '';
+  return `${days}${month} ${last.getUTCFullYear()}`;
 }
 
 // จัดข้อความสำหรับวาดรูปแผน: เฉพาะวัน/รอบที่เลือก พร้อมเวลาปิดรับแถว
-export function planImageData(plan, totals, { place = '' } = {}) {
+export function planImageData(plan, totals) {
+  const picked = totals.days.filter((day) => day.rounds > 0);
   return {
     title: `${plan.icon ? `${plan.icon} ` : ''}${plan.title}`,
-    subtitle: `แผนของฉัน · ${dateRange(plan)}`,
-    place,
+    // วันที่ตามที่เลือกไปจริง ไม่ใช่วันจัดงานทั้งหมด
+    subtitle: `แผนของฉัน · ${pickedDates(picked.map((day) => day.date))}`,
     // เครดิตเดียวกับท้ายเว็บ
     footer: `© ${new Date().getFullYear()} · Made with ♡ by Cartoon BNK48 Fanclub`,
     days: totals.days
@@ -206,7 +216,7 @@ function SlotCard({ plan, day, slot, pick, onPick }) {
       </div>
 
       <div className="planner-tickets">
-        {!options && <span className="planner-chip is-free">ไม่ใช้ Ticket</span>}
+        {!options && <span className="planner-chip is-free">ไม่ใช้ Ticket · ซื้อหน้างาน</span>}
         {options && options.length === 1 && (
           <span className="planner-chip">{options[0].tickets} Ticket · {baht(options[0].tickets * price)} บาท</span>
         )}
@@ -305,7 +315,7 @@ function TicketSummary({ plan, totals }) {
 }
 
 // ตารางรอบของน้องในงาน ให้แฟนเลือกรอบ/จำนวนครั้ง แล้วรวม Ticket และเงินให้
-function RoundPlanner({ plan, place = '' }) {
+function RoundPlanner({ plan }) {
   const storageKey = `plan-${plan.id}`;
   const [state, setState] = useState(() => loadSaved(storageKey));
   const { picks } = state;
@@ -324,7 +334,7 @@ function RoundPlanner({ plan, place = '' }) {
   const price = plan.ticket.price;
 
   // รูปแผน: วาดตอนกดปุ่ม (ไม่ต้องมี canvas ค้างบนหน้า)
-  const makeImage = () => renderPlanImage(planImageData(plan, totals, { place }));
+  const makeImage = () => renderPlanImage(planImageData(plan, totals));
   const fileName = IMAGE_FILE(plan);
 
   // ดาวน์โหลดไฟล์ตรง ๆ (คอม หรือเบราว์เซอร์ที่แชร์ไฟล์ไม่ได้)

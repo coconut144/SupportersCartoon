@@ -68,7 +68,7 @@ function Support() {
 
       {linkOnly.length > 0 && (
         <div>
-          <h2 className="hand-title">ช่องทางบ้านแฟนคลับ</h2>
+          <h2 className="hand-title">ติดตามบ้านแฟนคลับ</h2>
           <ul className="support-socials">
             {linkOnly.map((channel) => <SocialLink key={channel.title} channel={channel} />)}
           </ul>

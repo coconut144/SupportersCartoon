@@ -5,7 +5,7 @@ export const IMAGE_W = 540; // ความกว้างที่ออกแ�
 export const SCALE = 2;
 
 const PAD = 28;
-const HEAD_H = 118;
+const HEAD_H = 98;
 const STRIPE_H = 8;
 const DAY_H = 40;
 const ITEM_H = 54;
@@ -65,7 +65,7 @@ function text(ctx, value, x, y, { font, color, align = 'left', max } = {}) {
 
 /*
   data = {
-    title, subtitle, place, footer,
+    title, subtitle, footer,
     days: [{ label, color, items: [{ time, name, tickets, note }] }],
     total: 'รวม 3 รอบ · 8 Ticket', baht: '2,000 บาท',
   }
@@ -94,7 +94,6 @@ export function drawPlanImage(ctx, data) {
   text(ctx, '❄ ✦ ❄', W - PAD, 26, { font: '500 14px Prompt', color: 'rgba(255,255,255,0.5)', align: 'right' });
   text(ctx, data.title, PAD, 50, { font: '600 28px Prompt', color: '#fff', max: W - PAD * 2 - 70 });
   text(ctx, data.subtitle, PAD, 78, { font: '500 16px Prompt', color: C.gold, max: W - PAD * 2 });
-  text(ctx, data.place, PAD, 101, { font: '400 13px "Noto Sans Thai"', color: 'rgba(255,255,255,0.8)', max: W - PAD * 2 });
   for (let x = 0; x < W; x += 24) {
     ctx.fillStyle = C.red;
     ctx.fillRect(x, HEAD_H, 12, STRIPE_H);

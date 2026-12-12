@@ -19,17 +19,35 @@ import WishPage from './WishPage';
 import Footer from './Footer';
 import Splash from './Splash';
 import features from './features.json';
+import { useEffect, useRef } from 'react';
 
 // เปิด/ปิดหน้าได้ที่ src/features.json (ปิดแล้วเข้าลิงก์เดิมจะพากลับไปหน้าเกม)
 const ifOn = (feature, element) => (features[feature] ? element : <Navigate to="/game" replace />);
 
 
+// วัดความสูงหัวเว็บ (ติดด้านบนจอ) เก็บไว้ใน --header-h ให้ CSS เว้นที่ใต้หัวเว็บ
+// ความสูงเปลี่ยนตามจอ (มือถือเมนูขึ้นบรรทัดใหม่) เลยวัดใหม่ทุกครั้งที่ขนาดเปลี่ยน
+function useHeaderHeight(ref) {
+  useEffect(() => {
+    const header = ref.current;
+    if (!header || typeof ResizeObserver === 'undefined') return undefined;
+    const root = document.documentElement;
+    const update = () => root.style.setProperty('--header-h', `${header.offsetHeight}px`);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, [ref]);
+}
+
 function App() {
+  const headerRef = useRef(null);
+  useHeaderHeight(headerRef);
   return (
     <Router>
       <div className="App">
         <Splash />
-        <header className="main-header">
+        <header className="main-header" ref={headerRef}>
           <Link to="/" className="site-name">Cartoon<small aria-hidden="true">♡ fan site</small></Link>
 
           <nav className="main-nav" aria-label="เมนูหลัก">

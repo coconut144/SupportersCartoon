@@ -1,6 +1,6 @@
 import { render, screen, within, fireEvent, waitFor } from '@testing-library/react';
 import events from './data/events.json';
-import RoundPlanner, { planTotals, cutoffTime, planImageData } from './RoundPlanner';
+import RoundPlanner, { planTotals, cutoffTime, planImageData, pickedDates } from './RoundPlanner';
 import { drawPlanImage, planImageHeight } from './planImage';
 
 const plan = events.find((e) => e.plan).plan;
@@ -113,7 +113,8 @@ test('บอกเวลาปิดรับแถว กติกา จำน
   // HACHI CHA ไม่มีเวลาปิดแถวและไม่นับ Ticket
   const hachi = document.getElementById('slot-2026-12-25-4');
   expect(within(hachi).queryByText(/ปิดรับแถว/)).not.toBeInTheDocument();
-  expect(within(hachi).getByText('ไม่ใช้ Ticket')).toBeInTheDocument();
+  expect(within(hachi).getByText('ไม่ใช้ Ticket · ซื้อหน้างาน')).toBeInTheDocument();
+  expect(within(hachi).getByText(/จ่ายเงินที่บูธ$/)).toBeInTheDocument();
   expect(within(hachi).getByText(/สลับเมมเบอร์ทุก 30 นาที/)).toBeInTheDocument();
 
   expect(screen.getByRole('heading', { name: /ข้อควรระวังและทริคการเดินสาย/ })).toBeInTheDocument();
@@ -175,9 +176,15 @@ test('รูปแผน: ใส่เฉพาะรอบที่เลือ
     '2026-12-26#1': { times: 1, option: 1 }, // Snap & Smile แพ็กเกจ 10
     '2026-12-26#8': { times: 1, option: 0 }, // HACHI CHA
   };
-  const data = planImageData(plan, planTotals(plan, picks), { place: 'MCC Hall' });
+  const data = planImageData(plan, planTotals(plan, picks));
   expect(data.title).toBe('🎄 Santy Factory');
-  expect(data.subtitle).toBe('แผนของฉัน · 25–27 ธ.ค. 2026');
+  // วันที่ตามที่เลือก (ศ.–ส.) ไม่ใช่วันงานทั้ง 3 วัน หัวรูปไม่มีสถานที่หรือบรรทัดสรุป
+  expect(data.subtitle).toBe('แผนของฉัน · 25–26 ธ.ค. 2026');
+  expect(data.place).toBeUndefined();
+  expect(data.summary).toBeUndefined();
+  expect(pickedDates(['2026-12-27'])).toBe('27 ธ.ค. 2026');
+  expect(pickedDates(['2026-12-25', '2026-12-27'])).toBe('25, 27 ธ.ค. 2026');
+  expect(pickedDates(['2026-12-25', '2026-12-26', '2026-12-27'])).toBe('25–27 ธ.ค. 2026');
   expect(data.days.map((d) => d.label)).toEqual(['วันศุกร์ที่ 25 ธันวาคม', 'วันเสาร์ที่ 26 ธันวาคม']);
   expect(data.days[0].items[0]).toMatchObject({
     time: '10:30', name: '🎅 Santy Magic Stamp!', tickets: '1×2 = 2 Ticket',
@@ -201,7 +208,7 @@ test('รูปแผน: ใส่เฉพาะรอบที่เลือ
     set: (target, key, value) => { target[key] = value; return true; },
   });
   drawPlanImage(ctx, data);
-  ['🎄 Santy Factory', 'วันเสาร์ที่ 26 ธันวาคม', '1×2 = 2 Ticket', 'ไม่ใช้ Ticket', 'รวม 3 รอบ · 12 Ticket', '3,000 บาท']
+  ['🎄 Santy Factory', 'แผนของฉัน · 25–26 ธ.ค. 2026', 'วันเสาร์ที่ 26 ธันวาคม', '1×2 = 2 Ticket', 'ไม่ใช้ Ticket', 'รวม 3 รอบ · 12 Ticket', '3,000 บาท']
     .forEach((t) => expect(written).toContain(t));
   expect(planImageHeight(data)).toBeGreaterThan(400);
 });

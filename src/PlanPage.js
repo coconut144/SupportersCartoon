@@ -23,7 +23,7 @@ function PlanPage() {
         <h1 className="page-title">ตารางกิจกรรม</h1>
         <p>{event.title}</p>
       </div>
-      <RoundPlanner plan={event.plan} place={event.location} />
+      <RoundPlanner plan={event.plan} />
     </section>
   );
 }
