@@ -9,6 +9,8 @@
   --pl-head: var(--pink-soft);         /* แถบหัว */
   --pl-head-ink: var(--ink);
   --pl-gold: var(--pink-deep);
+  --pl-head-cta: var(--pink);          /* ปุ่มแชร์ตารางในแถบหัว */
+  --pl-head-cta-ink: var(--ink);
   --pl-bar: var(--ink);                /* แถบสรุปติดจอ */
   --pl-bar-ink: #fff;
   --pl-bar-total: var(--pink);
@@ -27,6 +29,8 @@
   --pl-head: #1f5a3d;
   --pl-head-ink: #fff;
   --pl-gold: #f5c84c;
+  --pl-head-cta: #f5c84c;
+  --pl-head-cta-ink: #412402;
   --pl-bar: #1f5a3d;
   --pl-bar-ink: #fff;
   --pl-bar-total: #f5c84c;
@@ -96,6 +100,54 @@
   bottom: -6px;
   height: 6px;
   background: repeating-linear-gradient(90deg, #b3122e 0 12px, #fff 12px 24px);
+}
+
+/* ปุ่มในแถบหัว: เลือกครบทุกรอบ · แชร์ตาราง (มือถือเต็มแถว สองปุ่มเท่ากัน) */
+.planner-head-actions {
+  display: flex;
+  flex: 1 1 100%;
+  gap: 8px;
+}
+
+.planner-head-actions > button {
+  flex: 1;
+}
+
+.planner-head p.planner-head-note {
+  flex-basis: 100%;
+  font-size: 13px;
+  opacity: 0.9;
+}
+
+.planner-share-schedule {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid var(--pl-head-cta);
+  border-radius: 999px;
+  background: var(--pl-head-cta);
+  color: var(--pl-head-cta-ink);
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.planner-share-schedule:hover {
+  filter: brightness(1.06);
+}
+
+.planner-share-schedule svg {
+  flex: none;
+}
+
+.planner-share-schedule:focus-visible,
+.planner-pick-all:focus-visible {
+  outline: 3px solid var(--sky);
+  outline-offset: 2px;
 }
 
 .planner-pick-all {
@@ -763,6 +815,15 @@
 @media (min-width: 720px) {
   .planner-head {
     padding: 26px 24px 20px;
+  }
+
+  /* จอกว้าง: ปุ่มอยู่ขวาของชื่องาน ขนาดตามตัวหนังสือ */
+  .planner-head-actions {
+    flex: 0 0 auto;
+  }
+
+  .planner-head-actions > button {
+    flex: none;
   }
 
   .planner-tabs,

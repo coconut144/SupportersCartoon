@@ -1,6 +1,6 @@
 import { render, screen, within, fireEvent, waitFor } from '@testing-library/react';
 import events from './data/events.json';
-import RoundPlanner, { planTotals, cutoffTime, planImageData, pickedDates } from './RoundPlanner';
+import RoundPlanner, { planTotals, cutoffTime, planImageData, pickedDates, scheduleImageData } from './RoundPlanner';
 import { drawPlanImage, planImageHeight } from './planImage';
 
 const plan = events.find((e) => e.plan).plan;
@@ -26,7 +26,7 @@ test('แท็บ 3 วัน เปิดทีละวัน และช่
   expect(screen.getByRole('tab', { name: /^ศุกร์/ })).toHaveAttribute('aria-selected', 'true');
   expect(screen.getByRole('tabpanel', { name: /25 ธันวาคม/ })).toBeInTheDocument();
   expect(screen.queryByRole('tabpanel', { name: /27 ธันวาคม/ })).not.toBeInTheDocument();
-  expect(screen.getByRole('group', { name: 'จำนวนครั้ง Santy Magic Stamp! รอบ 1' })).toBeInTheDocument();
+  expect(screen.getByRole('group', { name: 'จำนวนครั้ง Santy Magic Stamp! Round 1' })).toBeInTheDocument();
   expect(screen.queryByRole('group', { name: /HACHI CHA/ })).not.toBeInTheDocument();
 
   openDay('อาทิตย์');
@@ -46,10 +46,10 @@ test('เลือกรอบแล้วรวม Ticket กับเงิน
 
   // Magic Stamp 2 ครั้ง (2 Ticket) + Sprinkle วันอาทิตย์ 1 ครั้ง (4 Ticket) = 6 Ticket = 1,500 บาท
   openDay('ศุกร์');
-  fireEvent.click(screen.getByRole('button', { name: 'เพิ่ม จำนวนครั้ง Santy Magic Stamp! รอบ 1' }));
-  fireEvent.click(screen.getByRole('button', { name: 'เพิ่ม จำนวนครั้ง Santy Magic Stamp! รอบ 1' }));
+  fireEvent.click(screen.getByRole('button', { name: 'เพิ่ม จำนวนครั้ง Santy Magic Stamp! Round 1' }));
+  fireEvent.click(screen.getByRole('button', { name: 'เพิ่ม จำนวนครั้ง Santy Magic Stamp! Round 1' }));
   openDay('อาทิตย์');
-  fireEvent.click(screen.getByRole('button', { name: 'เพิ่ม จำนวนครั้ง Santy Sprinkle Party! รอบ 2' }));
+  fireEvent.click(screen.getByRole('button', { name: 'เพิ่ม จำนวนครั้ง Santy Sprinkle Party! Round 2' }));
   expect(within(summary).getByText('2 รอบ · 6 Ticket')).toBeInTheDocument();
   expect(within(summary).getByText('1,500 บาท')).toBeInTheDocument();
   // แท็บบอกจำนวน Ticket ที่เลือกของแต่ละวัน
@@ -128,9 +128,9 @@ test('สรุปจำนวนบัตรคำนวณจากรอบ�
 
   // ศุกร์: Magic Stamp 2 ครั้ง + Snowball 1 ครั้ง · เสาร์: Snap & Smile แพ็กเกจ 10
   openDay('ศุกร์');
-  fireEvent.click(screen.getByRole('button', { name: 'เพิ่ม จำนวนครั้ง Santy Magic Stamp! รอบ 1' }));
-  fireEvent.click(screen.getByRole('button', { name: 'เพิ่ม จำนวนครั้ง Santy Magic Stamp! รอบ 1' }));
-  fireEvent.click(screen.getByRole('button', { name: 'เพิ่ม จำนวนครั้ง Santy Snowball Go! รอบ 6' }));
+  fireEvent.click(screen.getByRole('button', { name: 'เพิ่ม จำนวนครั้ง Santy Magic Stamp! Round 1' }));
+  fireEvent.click(screen.getByRole('button', { name: 'เพิ่ม จำนวนครั้ง Santy Magic Stamp! Round 1' }));
+  fireEvent.click(screen.getByRole('button', { name: 'เพิ่ม จำนวนครั้ง Santy Snowball Go! Round 6' }));
   openDay('เสาร์');
   fireEvent.click(screen.getByRole('radio', { name: /10 Ticket/ }));
 
@@ -148,7 +148,7 @@ test('สรุปจำนวนบัตรคำนวณจากรอบ�
 test('HACHI CHA กดเพิ่มเข้าแผนได้ นับเป็นรอบแต่ไม่นับ Ticket', () => {
   render(<RoundPlanner plan={plan} />);
   openDay('ศุกร์');
-  const go = screen.getByRole('button', { name: 'ไปรอบนี้ HACHI CHA รอบ 4' });
+  const go = screen.getByRole('button', { name: 'ไปรอบนี้ HACHI CHA Round 4' });
   expect(go).toHaveAttribute('aria-pressed', 'false');
   fireEvent.click(go);
   expect(go).toHaveAttribute('aria-pressed', 'true');
@@ -188,10 +188,10 @@ test('รูปแผน: ใส่เฉพาะรอบที่เลือ
   expect(data.days.map((d) => d.label)).toEqual(['วันศุกร์ที่ 25 ธันวาคม', 'วันเสาร์ที่ 26 ธันวาคม']);
   expect(data.days[0].items[0]).toMatchObject({
     time: '10:30', name: '🎅 Santy Magic Stamp!', tickets: '1×2 = 2 Ticket',
-    note: 'รอบ 1 · 10:30–11:30 · ปิดรับแถว 11:15 น.',
+    note: 'Round 1 · 10:30–11:30 · ปิดรับแถว 11:15 น.',
   });
   expect(data.days[1].items[0].name).toBe('🎅 Santy Snap & Smile! (10 Ticket)');
-  expect(data.days[1].items[1]).toMatchObject({ name: '🍵 HACHI CHA', tickets: 'ไม่ใช้ Ticket', note: 'รอบ 8 · 17:30–18:30' });
+  expect(data.days[1].items[1]).toMatchObject({ name: '🍵 HACHI CHA', tickets: 'ไม่ใช้ Ticket', note: 'Round 8 · 17:30–18:30' });
   expect(data.total).toBe('รวม 3 รอบ · 12 Ticket');
   expect(data.baht).toBe('3,000 บาท');
   expect(data.footer).toBe(`© ${new Date().getFullYear()} · Made with ♡ by Cartoon BNK48 Fanclub`);
@@ -213,14 +213,53 @@ test('รูปแผน: ใส่เฉพาะรอบที่เลือ
   expect(planImageHeight(data)).toBeGreaterThan(400);
 });
 
-test('ปุ่มแชร์ขึ้นเมื่อเลือกรอบแล้ว ไม่มีปุ่มบันทึกรูปแยก และบอกถ้าเบราว์เซอร์ทำรูปไม่ได้', async () => {
+test('ปุ่มบันทึกรูปแผนขึ้นเมื่อเลือกรอบแล้ว และบอกถ้าเบราว์เซอร์ทำรูปไม่ได้', async () => {
   jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   render(<RoundPlanner plan={plan} />);
-  expect(screen.queryByRole('button', { name: 'แชร์' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'บันทึกรูป' })).not.toBeInTheDocument();
   openDay('ศุกร์');
-  fireEvent.click(screen.getByRole('button', { name: 'เพิ่ม จำนวนครั้ง Santy Magic Stamp! รอบ 1' }));
-  expect(screen.queryByRole('button', { name: /บันทึกเป็นรูป/ })).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'แชร์' }));
+  fireEvent.click(screen.getByRole('button', { name: 'เพิ่ม จำนวนครั้ง Santy Magic Stamp! Round 1' }));
+  expect(screen.queryByRole('button', { name: 'แชร์' })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'บันทึกรูป' }));
   await waitFor(() => expect(screen.getByText(/เบราว์เซอร์นี้ทำรูปไม่ได้/)).toBeInTheDocument());
   jest.restoreAllMocks();
+});
+
+test('แชร์ตาราง: กดได้เลยโดยไม่ต้องเลือกรอบ ข้อความขึ้นในแถบหัว', async () => {
+  jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  const { container } = render(<RoundPlanner plan={plan} />);
+  fireEvent.click(screen.getByRole('button', { name: 'แชร์ตาราง' }));
+  await waitFor(() => expect(screen.getByText(/เบราว์เซอร์นี้ทำรูปไม่ได้/)).toBeInTheDocument());
+  expect(container.querySelector('.planner-head .planner-head-note')).toHaveTextContent(/เบราว์เซอร์นี้ทำรูปไม่ได้/);
+  jest.restoreAllMocks();
+});
+
+test('รูปตารางกิจกรรม: ครบทุกวันทุกรอบ ช่วงเวที และไม่มียอดรวม', () => {
+  const data = scheduleImageData(plan);
+  expect(data.title).toBe('🎄 Santy Factory');
+  expect(data.subtitle).toBe('ตารางกิจกรรม · 25–27 ธ.ค. 2026');
+  expect(data.total).toBeUndefined();
+  expect(data.days.map((d) => d.items.length)).toEqual(plan.days.map((d) => d.slots.length));
+  const [fri, sat, sun] = data.days;
+  expect(fri.items[0]).toMatchObject({ time: '10:30', name: '🎅 Santy Magic Stamp!', tickets: '1 Ticket', note: 'Round 1 · 10:30–11:30 · ปิดรับแถว 11:15 น.' });
+  expect(fri.items[1]).toMatchObject({ name: '🍵 HACHI CHA', tickets: 'ซื้อหน้างาน', free: true });
+  expect(fri.items[3]).toEqual({ time: '19:00', name: 'Christmas Stage', stage: true });
+  expect(sat.items[0].tickets).toBe('6 / 10 Ticket');
+  expect(sat.items[2].note).toBe('Round 5 · 14:30–15:30 · ปิดรับแถว 15:15 น. · นับต่อแค่ 5 คิว');
+  expect(sun.items[2]).toMatchObject({ name: 'Merchandise', tickets: 'ซื้อหน้างาน' });
+
+  const written = [];
+  const ctx = new Proxy({}, {
+    get: (target, key) => {
+      if (key === 'fillText') return (t) => written.push(t);
+      if (key === 'measureText') return (t) => ({ width: t.length * 7 });
+      if (key in target) return target[key];
+      return () => {};
+    },
+    set: (target, key, value) => { target[key] = value; return true; },
+  });
+  drawPlanImage(ctx, data);
+  ['ตารางกิจกรรม · 25–27 ธ.ค. 2026', 'วันอาทิตย์ที่ 27 ธันวาคม', 'Christmas Stage', '6 / 10 Ticket', 'ซื้อหน้างาน']
+    .forEach((t) => expect(written).toContain(t));
+  expect(written.some((t) => /^รวม/.test(t))).toBe(false);
 });

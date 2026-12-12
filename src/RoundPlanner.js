@@ -122,12 +122,46 @@ export function planImageData(plan, totals) {
             name: `${item.activity.icon ? `${item.activity.icon} ` : ''}${item.activity.name}${item.many ? ` (${item.each} Ticket)` : ''}`,
             tickets: item.free ? 'ไม่ใช้ Ticket' : tickets,
             free: item.free,
-            note: `รอบ ${item.slot.round} · ${item.slot.time}${cutoff ? ` · ปิดรับแถว ${cutoff} น.` : ''}`,
+            note: `Round ${item.slot.round} · ${item.slot.time}${cutoff ? ` · ปิดรับแถว ${cutoff} น.` : ''}`,
           };
         }),
       })),
     total: `รวม ${totals.rounds} รอบ · ${totals.tickets} Ticket`,
     baht: `${baht(totals.cost)} บาท`,
+  };
+}
+
+// จัดข้อความสำหรับวาดรูปตารางกิจกรรมทั้งงาน: ทุกวัน ทุกรอบ ไม่ต้องเลือกรอบก่อน (ไม่มียอดรวม)
+export function scheduleImageData(plan) {
+  return {
+    title: `${plan.icon ? `${plan.icon} ` : ''}${plan.title}`,
+    subtitle: `ตารางกิจกรรม · ${pickedDates(plan.days.map((day) => day.date))}`,
+    footer: `© ${new Date().getFullYear()} · Made with ♡ by Cartoon BNK48 Fanclub`,
+    days: plan.days.map((day, i) => ({
+      label: dayLabel(day.date),
+      color: IMAGE_DAY_COLORS[i % IMAGE_DAY_COLORS.length],
+      items: day.slots.map((slot) => {
+        const time = slot.time.split('–')[0];
+        // ช่วงเวที: บรรทัดเดียว สีทอง
+        if (!slot.activity) return { time, name: slot.title, stage: true };
+        const activity = plan.activities[slot.activity];
+        const options = activity.options;
+        const name = `${activity.icon ? `${activity.icon} ` : ''}${activity.name}`;
+        if (!options) {
+          return { time, name, tickets: 'ซื้อหน้างาน', free: true, note: `Round ${slot.round} · ${slot.time} · ไม่ใช้ Ticket` };
+        }
+        const cutoff = plan.cutoffMinutes ? cutoffTime(slot.time, plan.cutoffMinutes) : '';
+        const queue = activity.queueAfterCutoff || plan.queueAfterCutoff;
+        const tight = queue < plan.queueAfterCutoff;
+        return {
+          time,
+          name,
+          // หลายแพ็กเกจบอกครบ: 6 / 10 Ticket
+          tickets: `${options.map((option) => option.tickets).join(' / ')} Ticket`,
+          note: `Round ${slot.round} · ${slot.time}${cutoff ? ` · ปิดรับแถว ${cutoff} น.` : ''}${tight ? ` · นับต่อแค่ ${queue} คิว` : ''}`,
+        };
+      }),
+    })),
   };
 }
 
@@ -140,11 +174,14 @@ const ShareIcon = () => (
   <svg {...iconProps}><path d="M4 13v6h16v-6M12 15V4M7 9l5-5 5 5" /></svg>
 );
 
+const SaveIcon = () => (
+  <svg {...iconProps}><path d="M12 4v11M7 10l5 5 5-5M4 19h16" /></svg>
+);
+
 const TrashIcon = () => (
   <svg {...iconProps}><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
 );
 
-const IMAGE_FILE = (plan) => `plan-${plan.id}.png`;
 
 // มือถือที่แชร์ไฟล์ได้ (LINE / IG) ถึงจะโชว์ปุ่มแชร์
 const canShareFiles = typeof navigator !== 'undefined' && typeof navigator.canShare === 'function'
@@ -177,7 +214,7 @@ function SlotCard({ plan, day, slot, pick, onPick }) {
   const options = activity.options;
   const times = pick ? pick.times : 0;
   const option = pick ? pick.option : 0;
-  const label = `${activity.name} รอบ ${slot.round}`;
+  const label = `${activity.name} Round ${slot.round}`;
   const price = plan.ticket.price;
   // คิวที่สตาฟนับต่อหลังตัดแถว: ปกติ 10 บางกิจกรรมน้อยกว่า (Sprinkle Party 5)
   const queue = activity.queueAfterCutoff || plan.queueAfterCutoff;
@@ -189,7 +226,7 @@ function SlotCard({ plan, day, slot, pick, onPick }) {
       <div className="planner-slot-top">
         <span className="planner-time">
           {slot.time}
-          <small>รอบ {slot.round}</small>
+          <small>Round {slot.round}</small>
         </span>
         {options ? (
           <Stepper label={`จำนวนครั้ง ${label}`} value={times} onStep={(d) => onPick((cur) => ({ times: cur.times + d, option: cur.option }))} />
@@ -291,7 +328,7 @@ function TicketSummary({ plan, totals }) {
                   <li key={item.slot.round}>
                     <span>
                       {item.activity.icon && <span className="planner-icon" aria-hidden="true">{item.activity.icon}</span>}
-                      {item.activity.name} <small>รอบ {item.slot.round}</small>
+                      {item.activity.name} <small>Round {item.slot.round}</small>
                     </span>
                     <span>
                       {item.free
@@ -329,16 +366,21 @@ function RoundPlanner({ plan }) {
   }, [storageKey, state]);
 
   const [dayIndex, setDayIndex] = useState(() => firstDayIndex(plan));
-  const [imageNote, setImageNote] = useState('');
+  // ข้อความหลังทำรูป: where = 'schedule' (ปุ่มในแถบหัว) หรือ 'plan' (ปุ่มด้านล่าง) ให้ขึ้นใกล้ปุ่มที่กด
+  const [imageNote, setImageNoteState] = useState({ where: '', text: '' });
   const totals = useMemo(() => planTotals(plan, picks), [plan, picks]);
   const price = plan.ticket.price;
 
-  // รูปแผน: วาดตอนกดปุ่ม (ไม่ต้องมี canvas ค้างบนหน้า)
-  const makeImage = () => renderPlanImage(planImageData(plan, totals));
-  const fileName = IMAGE_FILE(plan);
+  // รูป 2 แบบ วาดตอนกดปุ่ม (ไม่ต้องมี canvas ค้างบนหน้า)
+  //   schedule = ตารางกิจกรรมทั้งงาน (ปุ่ม "แชร์ตาราง" ในแถบหัว ไม่ต้องเลือกรอบ)
+  //   plan     = แผนของฉัน เฉพาะรอบที่เลือก (ปุ่ม "บันทึกรูป" ด้านล่าง)
+  const images = {
+    schedule: { data: () => scheduleImageData(plan), file: `schedule-${plan.id}.png`, text: `ตารางกิจกรรม ${plan.title} ♡ #StandByToon` },
+    plan: { data: () => planImageData(plan, totals), file: `plan-${plan.id}.png`, text: `แผนไปงาน ${plan.title} ♡ #StandByToon` },
+  };
 
   // ดาวน์โหลดไฟล์ตรง ๆ (คอม หรือเบราว์เซอร์ที่แชร์ไฟล์ไม่ได้)
-  const downloadImage = (blob) => {
+  const downloadImage = (blob, fileName, setImageNote) => {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
@@ -350,23 +392,25 @@ function RoundPlanner({ plan }) {
     setImageNote('บันทึกรูปแล้ว ถ้าใช้มือถือ รูปจะอยู่ในไฟล์ดาวน์โหลด');
   };
 
-  // ปุ่มเดียว: มือถือเปิดเมนูแชร์ (ในเมนูมี "บันทึกรูปภาพ" ส่ง LINE / IG ได้) เครื่องที่แชร์ไฟล์ไม่ได้ บันทึกรูปให้เลย
-  const shareImage = async () => {
+  // มือถือเปิดเมนูแชร์ (ในเมนูมี "บันทึกรูปภาพ" ลงคลังรูป / ส่ง LINE / IG ได้) เครื่องที่แชร์ไฟล์ไม่ได้ บันทึกรูปให้เลย
+  const shareImage = async (kind) => {
+    const { data, file: fileName, text } = images[kind];
+    const setImageNote = (note) => setImageNoteState({ where: kind, text: note });
     setImageNote('');
-    const blob = await makeImage();
+    const blob = await renderPlanImage(data());
     if (!blob) {
       setImageNote('เบราว์เซอร์นี้ทำรูปไม่ได้ ลองแคปหน้าจอแทนนะ');
       return;
     }
     if (!canShareFiles) {
-      downloadImage(blob);
+      downloadImage(blob, fileName, setImageNote);
       return;
     }
     try {
-      await navigator.share({ files: [new File([blob], fileName, { type: 'image/png' })], text: `แผนไปงาน ${plan.title} ♡ #StandByToon` });
+      await navigator.share({ files: [new File([blob], fileName, { type: 'image/png' })], text });
     } catch (e) {
       // กดยกเลิกเอง ไม่ต้องทำอะไร ส่วนแชร์ไม่สำเร็จด้วยเหตุอื่น บันทึกรูปให้แทน
-      if (!e || e.name !== 'AbortError') downloadImage(blob);
+      if (!e || e.name !== 'AbortError') downloadImage(blob, fileName, setImageNote);
     }
   };
 
@@ -413,7 +457,15 @@ function RoundPlanner({ plan }) {
             {plan.ticket.name} <b>ใบละ {baht(price)} บาท</b>
           </p>
         </div>
-        <button type="button" className="planner-pick-all" onClick={pickEvery}>เลือกครบทุกรอบ</button>
+        <div className="planner-head-actions">
+          <button type="button" className="planner-pick-all" onClick={pickEvery}>เลือกครบทุกรอบ</button>
+          <button type="button" className="planner-share-schedule" onClick={() => shareImage('schedule')}>
+            <ShareIcon />แชร์ตาราง
+          </button>
+        </div>
+        {imageNote.where === 'schedule' && imageNote.text && (
+          <p className="planner-head-note" role="status">{imageNote.text}</p>
+        )}
       </div>
 
       {/* แท็บเลือกวัน: มือถือดูทีละวัน ไม่ต้องเลื่อนยาว */}
@@ -492,13 +544,13 @@ function RoundPlanner({ plan }) {
         </div>
       </div>
 
-      {/* ปุ่มอยู่นอกแถบสรุป แถบที่ติดจอจะได้ไม่สูงเกิน: ซื้อ Ticket · แชร์รูปแผน · ลบแผน */}
+      {/* ปุ่มอยู่นอกแถบสรุป แถบที่ติดจอจะได้ไม่สูงเกิน: ซื้อ Ticket · บันทึกรูปแผน · ลบแผน */}
       <div className="planner-actions">
         <a className="btn planner-buy" href={plan.ticket.url} target="_blank" rel="noopener noreferrer">ซื้อ Ticket</a>
         {totals.rounds > 0 && (
           <>
-            <button type="button" className="btn planner-share" onClick={() => shareImage()}>
-              <ShareIcon />แชร์
+            <button type="button" className="btn planner-share" onClick={() => shareImage('plan')}>
+              <SaveIcon />บันทึกรูป
             </button>
             <button
               type="button"
@@ -506,7 +558,7 @@ function RoundPlanner({ plan }) {
               aria-label="ลบแผน"
               title="ลบแผน"
               onClick={() => {
-                setImageNote('');
+                setImageNoteState({ where: '', text: '' });
                 setState((s) => ({ ...s, picks: {} }));
               }}
             >
@@ -514,7 +566,7 @@ function RoundPlanner({ plan }) {
             </button>
           </>
         )}
-        {imageNote && <p className="planner-save-note" role="status">{imageNote}</p>}
+        {imageNote.where === 'plan' && imageNote.text && <p className="planner-save-note" role="status">{imageNote.text}</p>}
       </div>
     </div>
   );

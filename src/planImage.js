@@ -10,6 +10,7 @@ const STRIPE_H = 8;
 const DAY_H = 40;
 const ITEM_H = 54;
 const DAY_GAP = 14;
+const STAGE_H = 32;   // ช่วงเวที: บรรทัดเดียว ไม่มีหมายเหตุ
 const TOTAL_H = 96;
 const FOOT_H = 44;
 
@@ -22,6 +23,7 @@ const C = {
   ink: '#26305a',
   muted: '#6b7288',
   line: '#ead9bd',
+  gold2: '#8a5f00', // ทองเข้ม (ตัวหนังสือช่วงเวที)
 };
 
 const FONTS = [
@@ -42,10 +44,15 @@ export async function loadPlanFonts() {
   }
 }
 
-// ความสูงของรูปตามจำนวนวัน/รอบที่เลือก
+const itemHeight = (item) => (item.stage ? STAGE_H : ITEM_H);
+
+// ความสูงของรูปตามจำนวนวัน/รอบ (รูปตารางทั้งงานไม่มีส่วนยอดรวม)
 export function planImageHeight(data) {
-  const body = data.days.reduce((sum, day) => sum + DAY_H + day.items.length * ITEM_H + DAY_GAP, 0);
-  return HEAD_H + STRIPE_H + 20 + body + TOTAL_H + FOOT_H;
+  const body = data.days.reduce(
+    (sum, day) => sum + DAY_H + day.items.reduce((h, item) => h + itemHeight(item), 0) + DAY_GAP,
+    0,
+  );
+  return HEAD_H + STRIPE_H + 20 + body + (data.total ? TOTAL_H : 12) + FOOT_H;
 }
 
 // ตัดข้อความที่ยาวเกินช่องแล้วเติม …
@@ -66,8 +73,8 @@ function text(ctx, value, x, y, { font, color, align = 'left', max } = {}) {
 /*
   data = {
     title, subtitle, footer,
-    days: [{ label, color, items: [{ time, name, tickets, note }] }],
-    total: 'รวม 3 รอบ · 8 Ticket', baht: '2,000 บาท',
+    days: [{ label, color, items: [{ time, name, tickets, note, free }, { time, name, stage: true }] }],
+    total: 'รวม 3 รอบ · 8 Ticket', baht: '2,000 บาท',   // ไม่ใส่ = ไม่มีส่วนยอดรวม (รูปตารางทั้งงาน)
   }
 */
 export function drawPlanImage(ctx, data) {
@@ -109,29 +116,40 @@ export function drawPlanImage(ctx, data) {
     text(ctx, day.label, PAD + 14, y + 27, { font: '600 20px Prompt', color: day.color, max: W - PAD * 2 - 14 });
     y += DAY_H;
     day.items.forEach((item) => {
+      if (item.stage) {
+        // ช่วงเวที: เวลา + ชื่อสีทอง บรรทัดเดียว
+        text(ctx, item.time, PAD, y + 21, { font: '500 15px "JetBrains Mono"', color: C.gold2 });
+        text(ctx, item.name, PAD + 66, y + 21, { font: '500 15px Prompt', color: C.gold2, max: W - PAD * 2 - 66 });
+        y += STAGE_H;
+        return;
+      }
       text(ctx, item.time, PAD, y + 22, { font: '500 15px "JetBrains Mono"', color: C.ink });
       ctx.font = '600 15px Prompt';
       const ticketW = ctx.measureText(item.tickets).width;
       text(ctx, item.tickets, W - PAD, y + 22, { font: '600 15px Prompt', color: item.free ? '#1f6b45' : C.red, align: 'right' });
       text(ctx, item.name, PAD + 66, y + 22, { font: '500 16px Prompt', color: C.ink, max: W - PAD * 2 - 66 - ticketW - 14 });
-      text(ctx, item.note, PAD + 66, y + 42, { font: '400 13px "Noto Sans Thai"', color: C.muted, max: W - PAD * 2 - 66 });
+      if (item.note) text(ctx, item.note, PAD + 66, y + 42, { font: '400 13px "Noto Sans Thai"', color: C.muted, max: W - PAD * 2 - 66 });
       y += ITEM_H;
     });
     y += DAY_GAP;
   });
 
-  // ยอดรวม: เส้นประ แล้วจำนวนรอบ/Ticket ซ้าย เงินขวา
-  ctx.strokeStyle = 'rgba(31, 90, 61, 0.3)';
-  ctx.lineWidth = 2;
-  ctx.setLineDash([7, 6]);
-  ctx.beginPath();
-  ctx.moveTo(PAD, y + 4);
-  ctx.lineTo(W - PAD, y + 4);
-  ctx.stroke();
-  ctx.setLineDash([]);
-  text(ctx, data.total, PAD, y + 48, { font: '600 18px Prompt', color: C.ink });
-  text(ctx, data.baht, W - PAD, y + 50, { font: '600 28px Prompt', color: C.red, align: 'right' });
-  y += TOTAL_H;
+  // ยอดรวม: เส้นประ แล้วจำนวนรอบ/Ticket ซ้าย เงินขวา (รูปตารางทั้งงานข้าม)
+  if (!data.total) {
+    y += 12;
+  } else {
+    ctx.strokeStyle = 'rgba(31, 90, 61, 0.3)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([7, 6]);
+    ctx.beginPath();
+    ctx.moveTo(PAD, y + 4);
+    ctx.lineTo(W - PAD, y + 4);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    text(ctx, data.total, PAD, y + 48, { font: '600 18px Prompt', color: C.ink });
+    text(ctx, data.baht, W - PAD, y + 50, { font: '600 28px Prompt', color: C.red, align: 'right' });
+    y += TOTAL_H;
+  }
 
   // ท้ายรูป
   ctx.fillStyle = C.line;
