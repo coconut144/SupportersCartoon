@@ -3,6 +3,7 @@ import './Header.css';
 import { BrowserRouter as Router, Routes, Route, Navigate, NavLink, Link } from 'react-router-dom';
 import Home from './Home';
 import Event from './Event';
+import PlanPage from './PlanPage';
 import Work from './Work';
 import Gallery from './Gallery';
 import Support from './Support';
@@ -46,6 +47,7 @@ function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/event" element={<Event />} />
+            <Route path="/event/:planId" element={<PlanPage />} />
             <Route path="/work" element={<Work />} />
             <Route path="/gallery" element={<Gallery />} />
             <Route path="/support" element={<Support />} />

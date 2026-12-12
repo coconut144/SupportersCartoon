@@ -127,6 +127,27 @@ test('หน้ากิจกรรมแสดงงานจากไฟล�
   expect(screen.getAllByAltText(/^โปสเตอร์ /)).toHaveLength(7);
 });
 
+test('ปุ่มตารางกิจกรรมบนตั๋วเปิดหน้าใหม่ของงาน ไม่ฝังตารางไว้ในหน้า Events', () => {
+  window.history.pushState({}, '', '/event');
+  render(<App />);
+  expect(screen.queryByLabelText('สรุปแผน')).not.toBeInTheDocument();
+  const link = screen.getByRole('link', { name: 'ตารางกิจกรรม' });
+  expect(link).toHaveAttribute('href', '/event/santy-factory-2026');
+
+  fireEvent.click(link);
+  expect(window.location.pathname).toBe('/event/santy-factory-2026');
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('ตารางกิจกรรม');
+  expect(screen.getByText('BNK48 & CGM48 Santy Factory')).toBeInTheDocument();
+  expect(screen.getByLabelText('สรุปแผน')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: '← Events' })).toHaveAttribute('href', '/event');
+});
+
+test('ลิงก์ตารางกิจกรรมของงานที่ไม่มี พากลับหน้า Events', () => {
+  window.history.pushState({}, '', '/event/no-such-plan');
+  render(<App />);
+  expect(window.location.pathname).toBe('/event');
+});
+
 test('หน้ารวมเกมมีลิงก์ไปทั้งสองเกม', () => {
   window.history.pushState({}, '', '/game');
   render(<App />);

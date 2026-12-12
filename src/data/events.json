@@ -105,17 +105,246 @@
     "date": "2026-12-25",
     "endDate": "2026-12-27",
     "location": "MCC Hall, The Mall Lifestore Bangkapi (Bangkok)",
-    "note": "3 วัน 25–27 ธ.ค. 2026 · ตารางกิจกรรมและรายละเอียด ติดตามเร็ว ๆ นี้",
+    "note": "3 วัน 25–27 ธ.ค. 2026 · Digital Event Ticket ใบละ 250 บาท ซื้อในแอป iAM48",
     "hashtags": [
       "#BNK48CGM48SantyFactory"
     ],
     "poster": "/images/events/santy-factory-2026.jpg",
     "links": [
       {
+        "label": "ซื้อ Ticket",
+        "url": "https://app.bnk48.com/shop"
+      },
+      {
+        "label": "ตารางรอบทางการ",
+        "url": "https://web.facebook.com/share/p/1JXePnB8kM/"
+      },
+      {
         "label": "โพสต์ประกาศ",
         "url": "https://web.facebook.com/share/p/1H1aJ6J4pT/"
       }
-    ]
+    ],
+    "plan": {
+      "id": "santy-factory-2026",
+      "title": "Santy Factory",
+      "icon": "🎄",
+      "theme": "christmas",
+      "ticket": {
+        "name": "Digital Event Ticket",
+        "price": 250,
+        "url": "https://app.bnk48.com/shop"
+      },
+      "activities": {
+        "magic-stamp": {
+          "icon": "🎅",
+          "name": "Santy Magic Stamp!",
+          "desc": "แปะ Christmas Tattoo",
+          "options": [
+            {
+              "tickets": 1
+            }
+          ],
+          "details": [
+            "น้องแปะ Tattoo ให้ 1 จุด",
+            "รับ Photo 1 ใบจากมือน้อง (คละ 1 จาก 58 แบบ)"
+          ]
+        },
+        "snap-smile": {
+          "icon": "🎅",
+          "name": "Santy Snap & Smile!",
+          "desc": "ถ่าย Photo Booth กับน้อง",
+          "options": [
+            {
+              "tickets": 6,
+              "label": "รูป 3 Act 2 ใบ"
+            },
+            {
+              "tickets": 10,
+              "label": "รูป 3 Act 2 ใบ + .Gif + ไฟล์ Digital"
+            }
+          ],
+          "details": [
+            "6 Ticket: รูป 3 Act 2 ใบ (เหมือนกัน)",
+            "10 Ticket: รูป 3 Act 2 ใบ + ไฟล์ .Gif และไฟล์ภาพ Digital",
+            "สัมผัสได้ด้วยปลายนิ้วเท่านั้น ห้ามจับมือหรือโดนตัวน้อง"
+          ]
+        },
+        "roll-hop": {
+          "icon": "🎲",
+          "name": "Santy Roll & Hop!",
+          "desc": "ทอยลูกเต๋าเดินตามช่อง",
+          "options": [
+            {
+              "tickets": 1
+            }
+          ],
+          "details": [
+            "ทอยลูกเต๋า 3 ครั้ง เดินให้ถึงช่อง 10 ที่น้องรออยู่",
+            "ช่อง 10: Hi-touch + Photo จากมือน้อง",
+            "ช่อง 8–9: Photo จากมือน้อง",
+            "ช่อง 4–7: Photo จากสตาฟ · ช่อง 1–3: หยิบ Photo เอง"
+          ]
+        },
+        "sprinkle": {
+          "icon": "🍪",
+          "name": "Santy Sprinkle Party!",
+          "desc": "แต่งขนมปังขิงกับน้อง",
+          "options": [
+            {
+              "tickets": 4
+            }
+          ],
+          "details": [
+            "ได้ขนมปังขิงที่แต่งกลับบ้าน",
+            "รับ Photo 1 ใบจากมือน้อง"
+          ],
+          "queueAfterCutoff": 5
+        },
+        "snowball": {
+          "icon": "⛄",
+          "name": "Santy Snowball Go!",
+          "desc": "โยนบอลลงหลุมแข่งกับน้อง",
+          "options": [
+            {
+              "tickets": 1
+            }
+          ],
+          "details": [
+            "น้องโยน 1 ลูก (ลงได้ 5 คะแนน) เราโยน 3 ลูก หลุมมี 10 / 5 / 3 คะแนน",
+            "35 คะแนน: Hi-touch + Photo จากมือน้อง",
+            "มากกว่า 26 คะแนน: Photo จากมือน้อง",
+            "น้อยกว่า 26 คะแนน: Photo จากสตาฟ"
+          ]
+        },
+        "tap-boom": {
+          "icon": "🎅",
+          "name": "Santy Tap! Tap! Boom!",
+          "desc": "แข่งกดปุ่มกับน้อง ใครกดเยอะกว่าชนะ",
+          "options": [
+            {
+              "tickets": 1
+            }
+          ],
+          "details": [
+            "ชนะ: Photo 1 ใบจากมือน้อง",
+            "แพ้: Photo 1 ใบจากสตาฟ"
+          ]
+        },
+        "hachi-cha": {
+          "icon": "🍵",
+          "name": "HACHI CHA",
+          "details": [
+            "สลับเมมเบอร์ทุก 30 นาที (สอบถามคิวหน้าบูธ)"
+          ]
+        },
+        "merch": {
+          "name": "Merchandise",
+          "desc": "บูธขายสินค้าที่ระลึก",
+          "details": [
+            "สลับเมมเบอร์ทุก 30 นาที (สอบถามคิวหน้าบูธ)"
+          ]
+        }
+      },
+      "days": [
+        {
+          "date": "2026-12-25",
+          "slots": [
+            {
+              "round": 1,
+              "time": "10:30–11:30",
+              "activity": "magic-stamp"
+            },
+            {
+              "round": 4,
+              "time": "13:30–14:30",
+              "activity": "hachi-cha"
+            },
+            {
+              "round": 6,
+              "time": "15:30–16:30",
+              "activity": "snowball"
+            },
+            {
+              "time": "19:00–19:45",
+              "title": "Christmas Stage"
+            },
+            {
+              "time": "20:00–21:00",
+              "title": "Christmas Parade (All Member Attend)"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-26",
+          "slots": [
+            {
+              "round": 1,
+              "time": "10:30–11:30",
+              "activity": "snap-smile"
+            },
+            {
+              "round": 2,
+              "time": "11:30–12:30",
+              "activity": "roll-hop"
+            },
+            {
+              "round": 5,
+              "time": "14:30–15:30",
+              "activity": "sprinkle"
+            },
+            {
+              "round": 8,
+              "time": "17:30–18:30",
+              "activity": "hachi-cha"
+            },
+            {
+              "time": "19:00–19:45",
+              "title": "Main Stage Event"
+            },
+            {
+              "time": "20:00–21:00",
+              "title": "Christmas Parade (All Member Attend)"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-27",
+          "slots": [
+            {
+              "round": 1,
+              "time": "10:30–11:30",
+              "activity": "tap-boom"
+            },
+            {
+              "round": 2,
+              "time": "11:30–12:30",
+              "activity": "sprinkle"
+            },
+            {
+              "round": 3,
+              "time": "12:30–13:30",
+              "activity": "merch"
+            },
+            {
+              "time": "19:00–19:45",
+              "title": "Shock Me Girls Screening"
+            },
+            {
+              "time": "20:00–21:00",
+              "title": "Christmas Parade (All Member Attend)"
+            }
+          ]
+        }
+      ],
+      "cutoffMinutes": 15,
+      "queueAfterCutoff": 10,
+      "tips": [
+        "ทุกกิจกรรมที่ใช้ Ticket ปิดรับแถวก่อนหมดรอบ 15 นาที เช่น รอบ 10:30–11:30 ปิดแถว 11:15",
+        "หลังตัดแถว สตาฟนับต่ออีก 10 คิว แต่ Sprinkle Party นับต่อแค่ 5 คิว ควรไปต่อแถวตั้งแต่ต้นรอบ",
+        "วันอาทิตย์น้องลงบูธติดกัน 10:30–13:30 (Tap! Tap! Boom! → Sprinkle Party → Merchandise) อยากเก็บครบให้เข้าคิว Tap! Tap! Boom! ตั้งแต่ 10:30 แล้วรีบไปต่อแถว Sprinkle Party ให้ทัน",
+        "ตารางอาจเปลี่ยนได้ เช็กประกาศทางการอีกครั้งก่อนไป"
+      ]
+    }
   },
   {
     "title": "BNK48 Children’s Day Event: สัปดาห์วิชาการ",

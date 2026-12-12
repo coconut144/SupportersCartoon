@@ -1,5 +1,6 @@
 import './Ticket.css';
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { eventDateParts, formatEventDate } from './data/format';
 import { saleOf } from './data/sale';
 import useNow from './useNow';
@@ -19,7 +20,7 @@ function Ticket({ event, tone = 'pink', sticker, past = false, as: Tag = 'div', 
   const label = sticker && selling ? 'จองเลย!' : sticker;
   // ลิงก์ซื้อบัตรจาก sale.url: เปิดจองเป็นปุ่มเด่น ยังไม่เปิดเป็นลิงก์ธรรมดา ปิดแล้วซ่อน
   const buyLink = sale && sale.phase !== 'closed' && event.sale.url;
-  const hasLinks = buyLink || (event.links && event.links.length > 0);
+  const hasLinks = buyLink || (!past && event.plan) || (event.links && event.links.length > 0);
   return (
     <Tag className={`sheet ticket is-${tone}${past ? ' is-past' : ''}${label ? ' has-sticker' : ''}`}>
       <span className={`tape ${tone === 'sky' ? 'tape-sky tape-right' : 'tape-left'}`} aria-hidden="true" />
@@ -64,6 +65,9 @@ function Ticket({ event, tone = 'pink', sticker, past = false, as: Tag = 'div', 
               ) : (
                 <a href={buyLink} className="hand-link" target="_blank" rel="noopener noreferrer">ซื้อบัตร</a>
               ))}
+              {!past && event.plan && (
+                <Link to={`/event/${event.plan.id}`} className="buy-button">ตารางกิจกรรม</Link>
+              )}
               {(event.links || []).map((link) => (
                 <a key={link.url} href={link.url} className="hand-link" target="_blank" rel="noopener noreferrer">{link.label}</a>
               ))}

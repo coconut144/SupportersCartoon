@@ -1,0 +1,830 @@
+/* ตารางรอบน้องในงาน + ตัวรวม Ticket
+   สีทั้งหมดผ่านตัวแปร --pl-* ปกติใช้ชมพู/ฟ้าของเว็บ งานที่มีธีม (is-christmas) เปลี่ยนชุดสีทั้งก้อน
+   ออกแบบสำหรับมือถือก่อน แล้วค่อยขยายบนจอกว้าง */
+.planner {
+  --pl-accent: var(--pink-deep);       /* ตัวหนังสือเน้น / ราคา */
+  --pl-accent-soft: var(--pink-soft);  /* พื้นรอบที่เลือก */
+  --pl-alt: var(--sky-deep);           /* เวลาปิดแถว / ป้ายรอง */
+  --pl-alt-soft: var(--sky-soft);
+  --pl-head: var(--pink-soft);         /* แถบหัว */
+  --pl-head-ink: var(--ink);
+  --pl-gold: var(--pink-deep);
+  --pl-bar: var(--ink);                /* แถบสรุปติดจอ */
+  --pl-bar-ink: #fff;
+  --pl-bar-total: var(--pink);
+  --pl-line: var(--line);
+  --pl-day-0: var(--pink-deep);
+  --pl-day-1: var(--sky-deep);
+  --pl-day-2: var(--pink-deep);
+}
+
+/* ธีมคริสต์มาส: แดง เขียว ทอง พื้นครีมโรยหิมะ */
+.planner.is-christmas {
+  --pl-accent: #b3122e;
+  --pl-accent-soft: #fdecef;
+  --pl-alt: #1f6b45;
+  --pl-alt-soft: #e5f3ea;
+  --pl-head: #1f5a3d;
+  --pl-head-ink: #fff;
+  --pl-gold: #f5c84c;
+  --pl-bar: #1f5a3d;
+  --pl-bar-ink: #fff;
+  --pl-bar-total: #f5c84c;
+  --pl-line: #ead9bd;
+  --pl-day-0: #b3122e;   /* ศุกร์ แดง */
+  --pl-day-1: #1f6b45;   /* เสาร์ เขียว */
+  --pl-day-2: #8a5f00;   /* อาทิตย์ ทอง */
+  border-color: var(--pl-line);
+  background:
+    radial-gradient(circle, rgba(31, 90, 61, 0.07) 1.5px, transparent 2px) 0 0 / 22px 22px,
+    #fffaf2;
+}
+
+/* เทปลายลูกกวาดแดงขาว */
+.planner.is-christmas .tape {
+  background: repeating-linear-gradient(-45deg, rgba(179, 18, 46, 0.8) 0 7px, rgba(255, 255, 255, 0.9) 7px 14px);
+}
+
+/* แถบหัว: ชื่องาน ราคา Ticket ปุ่มเลือกครบ */
+.planner-head {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 24px 16px 18px;
+  border-radius: 11px 11px 0 0;
+  background: var(--pl-head);
+  color: var(--pl-head-ink);
+}
+
+.planner-head p {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 15px;
+}
+
+.planner-head b {
+  color: var(--pl-gold);
+}
+
+.planner-head .planner-head-title {
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.3;
+}
+
+/* เกล็ดหิมะประดับมุมแถบหัว */
+.planner.is-christmas .planner-head::after {
+  content: "❄ ✦ ❄";
+  position: absolute;
+  right: 16px;
+  top: 6px;
+  font-size: 13px;
+  letter-spacing: 4px;
+  color: rgba(255, 255, 255, 0.5);
+  pointer-events: none;
+}
+
+/* ขอบลายลูกกวาดใต้แถบหัว */
+.planner.is-christmas .planner-head::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 6px;
+  background: repeating-linear-gradient(90deg, #b3122e 0 12px, #fff 12px 24px);
+}
+
+.planner-pick-all {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.planner-pick-all:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* แท็บเลือกวัน: กดง่าย สามช่องเท่ากัน */
+.planner-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 20px 14px 0;
+}
+
+.planner-tab {
+  --day: var(--pl-day-0);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-height: 66px;
+  padding: 8px 4px;
+  border: 2px solid var(--day);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--day);
+  font-family: var(--display);
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.planner-tab.is-day-1 { --day: var(--pl-day-1); }
+.planner-tab.is-day-2 { --day: var(--pl-day-2); }
+
+.planner-tab b {
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.planner-tab span {
+  font-size: 13px;
+}
+
+.planner-tab small {
+  font-size: 12px;
+}
+
+.planner-tab[aria-selected="true"] {
+  background: var(--day);
+  color: #fff;
+}
+
+.planner-tab:focus-visible {
+  outline: 3px solid var(--sky);
+  outline-offset: 2px;
+}
+
+.planner-tab .planner-tab-badge {
+  margin-top: 2px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--pl-gold);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* หนึ่งวัน */
+.planner-day {
+  --day: var(--pl-day-0);
+  margin: 16px 14px 0;
+}
+
+.planner-day.is-day-1 { --day: var(--pl-day-1); }
+.planner-day.is-day-2 { --day: var(--pl-day-2); }
+
+.planner-day-head {
+  margin-bottom: 12px;
+}
+
+.planner-day-head h3 {
+  margin: 0;
+  font-family: var(--hand);
+  font-weight: 700;
+  font-size: 21px;
+  color: var(--day);
+}
+
+.planner-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* การ์ดหนึ่งรอบ: แถบสีของวันทางซ้าย */
+.planner-slot {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px 14px;
+  border: 1.5px solid var(--pl-line);
+  border-left: 6px solid var(--day);
+  border-radius: 12px;
+  background: #fff;
+  scroll-margin: 16px 0 90px;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.planner-slot.is-picked {
+  border-color: var(--pl-accent);
+  border-left-color: var(--day);
+}
+
+.planner-slot-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.planner-time {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-family: var(--mono);
+  font-weight: 600;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.planner-time small {
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--day);
+  color: #fff;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 12px;
+  vertical-align: 1px;
+}
+
+.planner-what strong {
+  display: block;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.planner-icon {
+  margin-right: 6px;
+}
+
+.planner-what p {
+  margin: 2px 0 0;
+  font-size: 14px;
+  font-style: italic;
+  color: var(--muted);
+}
+
+.planner-chip {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--pl-accent-soft);
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--pl-accent);
+}
+
+.planner-chip.is-free {
+  background: var(--pl-alt-soft);
+  color: var(--pl-alt);
+  font-weight: 600;
+}
+
+/* แพ็กเกจของ Snap & Smile: ปุ่มคู่ กดเลือก */
+.planner-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  max-width: 360px;
+}
+
+.planner-options button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 48px;
+  padding: 6px 12px;
+  border: 1.5px solid var(--pl-line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--sans);
+  text-align: left;
+  cursor: pointer;
+}
+
+.planner-options b {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--pl-accent);
+}
+
+.planner-options small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.planner-options button[aria-checked="true"] {
+  border-color: var(--pl-accent);
+  box-shadow: inset 0 0 0 1.5px var(--pl-accent);
+}
+
+/* กติกาแบบ dropdown: แถบกดเต็มความกว้าง ลูกศรหมุนตอนเปิด */
+.planner-detail {
+  margin-top: 8px;
+  border: 1.5px solid var(--pl-line);
+  border-radius: 10px;
+  background: #fffdf8;
+}
+
+.planner-detail summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--day);
+  list-style: none;
+  cursor: pointer;
+}
+
+.planner-detail summary::-webkit-details-marker {
+  display: none;
+}
+
+.planner-detail summary::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.15s ease;
+}
+
+.planner-detail[open] summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+
+.planner-detail summary:focus-visible {
+  outline: 3px solid var(--sky);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.planner-rules ul {
+  margin: 0;
+  padding: 0 12px 10px 2rem;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.planner-rules li::marker {
+  color: var(--day);
+}
+
+/* เวลาปิดรับแถว: ป้ายเขียว ส่วนคิวน้อย (Sprinkle Party) ป้ายแดงทึบ */
+.planner-cutoff {
+  display: inline-block;
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 8px;
+  background: var(--pl-alt-soft);
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--pl-alt);
+}
+
+.planner-cutoff.is-tight {
+  background: var(--pl-accent);
+  color: #fff;
+}
+
+.planner-cutoff.is-tight::before {
+  content: "⚠️ ";
+}
+
+/* ช่วงเวที: แถวเล็ก ๆ สีทอง */
+.planner-slot.is-stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  padding: 9px 14px;
+  border: 1.5px dashed #e3c77a;
+  background: #fff8e1;
+}
+
+.planner-slot.is-stage .planner-time {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.planner-stage {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+/* ปุ่มเพิ่มรอบที่ไม่ใช้ Ticket เข้าแผน (HACHI CHA) */
+.planner-go {
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.planner-go:hover {
+  background: var(--pl-alt-soft);
+}
+
+.planner-go[aria-pressed="true"] {
+  border-color: var(--pl-alt);
+  background: var(--pl-alt);
+  color: #fff;
+}
+
+.planner-slot.is-free.is-picked {
+  border-color: var(--pl-alt);
+  border-left-color: var(--day);
+}
+
+/* ปุ่ม − จำนวน + */
+.planner-stepper {
+  display: flex;
+  flex: none;
+  align-items: center;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: #fff;
+}
+
+.planner-stepper button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.planner-stepper button:hover:not(:disabled) {
+  background: var(--pl-accent-soft);
+}
+
+.planner-stepper button:disabled {
+  color: #d9cdb8;
+  cursor: default;
+}
+
+.planner-stepper output {
+  min-width: 22px;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 17px;
+  text-align: center;
+}
+
+.planner-slot.is-picked .planner-stepper {
+  border-color: var(--pl-accent);
+}
+
+/* สรุปจำนวนบัตรจากรอบที่เลือก */
+.planner-minimum {
+  margin: 22px 14px 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--pl-alt-soft);
+}
+
+.planner-minimum h3 {
+  margin: 0 0 8px;
+  font-family: var(--hand);
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.planner-minimum h3 small {
+  display: block;
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.planner-minimum ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.planner-minimum-empty {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.planner-minimum-day {
+  padding: 6px 0;
+}
+
+.planner-minimum-day + .planner-minimum-day {
+  border-top: 1px solid rgba(31, 90, 61, 0.15);
+}
+
+.planner-minimum-row,
+.planner-minimum .is-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+}
+
+.planner-minimum-row > span,
+.planner-minimum .is-total > span {
+  width: 100%;
+  font-family: var(--display);
+  font-weight: 600;
+}
+
+/* รายการรอบของวันนั้น: ชื่อซ้าย จำนวนบัตรขวา */
+.planner-minimum-day ul {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.planner-minimum-day ul li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 0;
+}
+
+.planner-minimum-day ul li > span:last-child {
+  flex: none;
+  font-family: var(--display);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.planner-minimum-day small {
+  font-size: 12px;
+}
+
+.planner-minimum code {
+  padding: 0 6px;
+  border-radius: 4px;
+  background: #fff;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.planner-minimum b {
+  font-family: var(--display);
+  font-weight: 700;
+  color: var(--pl-accent);
+}
+
+.planner-minimum .is-total {
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 2px dashed rgba(31, 90, 61, 0.25);
+}
+
+.planner-minimum .is-total b {
+  font-size: 16px;
+}
+
+.planner-minimum .is-total small {
+  color: var(--muted);
+}
+
+/* ทริคการเดินสาย */
+.planner-tips {
+  margin: 14px 14px 0;
+  padding: 14px 16px;
+  border: 2px dashed #e3c77a;
+  border-radius: 12px;
+  background: #fffdf6;
+}
+
+.planner-tips h3 {
+  margin: 0 0 6px;
+  font-family: var(--hand);
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.planner-tips ol {
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.planner-tips li + li {
+  margin-top: 4px;
+}
+
+.planner-tips li::marker {
+  font-family: var(--display);
+  font-weight: 700;
+  color: var(--pl-accent);
+}
+
+/* สรุปแผน ติดขอบล่างจอตอนเลื่อนดูตาราง */
+.planner-summary {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  margin-top: 20px;
+  padding: 12px 16px;
+  background: var(--pl-bar);
+  color: var(--pl-bar-ink);
+}
+
+/* แถวเดียว: จำนวนรอบ/Ticket ซ้าย ยอดเงินขวา */
+.planner-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+}
+
+.planner-total span {
+  font-family: var(--hand);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.planner-total strong {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 26px;
+  line-height: 1.2;
+  color: var(--pl-bar-total);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ปุ่มแชร์รูปแผน ข้างปุ่มซื้อ: ขนาดเท่ากัน สีเขียว */
+.planner-share {
+  cursor: pointer;
+  border-color: var(--pl-alt);
+  background: var(--pl-alt);
+  color: #fff;
+}
+
+.planner-share:hover,
+.planner-share:active {
+  background: var(--pl-head);
+}
+
+.planner-share svg {
+  flex: none;
+  margin-right: -2px;
+}
+
+.planner-save-note {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.planner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  padding: 14px 16px 18px;
+}
+
+.planner.is-christmas .planner-buy {
+  border-color: #b3122e;
+  background: #b3122e;
+  color: #fff;
+}
+
+.planner.is-christmas .planner-buy:hover {
+  background: #c9334c;
+}
+
+/* ลบแผน: ปุ่มไอคอนถังขยะ สี่เหลี่ยมสูงเท่าปุ่มข้าง ๆ */
+.planner-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1.5px solid var(--pl-line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.planner-clear:hover {
+  border-color: var(--pl-accent);
+  color: var(--pl-accent);
+  background: var(--pl-accent-soft);
+}
+
+.planner-clear:focus-visible {
+  outline: 3px solid var(--sky);
+  outline-offset: 2px;
+}
+
+/* จอกว้าง: การ์ดแบ่งสองฝั่ง ซ้ายกิจกรรม+ราคา ขวากติกา */
+@media (min-width: 720px) {
+  .planner-head {
+    padding: 26px 24px 20px;
+  }
+
+  .planner-tabs,
+  .planner-day,
+  .planner-minimum,
+  .planner-tips {
+    margin-inline: 24px;
+  }
+
+  .planner-tabs {
+    max-width: 540px;
+  }
+
+  .planner-slot:not(.is-stage) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-areas:
+      "top top"
+      "what rules"
+      "tickets rules";
+    gap: 8px 24px;
+    align-items: start;
+  }
+
+  .planner-slot-top { grid-area: top; }
+  .planner-what { grid-area: what; }
+  .planner-tickets { grid-area: tickets; }
+  .planner-rules { grid-area: rules; }
+
+  .planner-minimum-row > span,
+  .planner-minimum .is-total > span {
+    width: 190px;
+  }
+
+  .planner-minimum-day ul {
+    padding-left: 200px;
+  }
+
+  .planner-summary,
+  .planner-actions {
+    padding-inline: 24px;
+  }
+}
+
+/* หัวหน้าตารางกิจกรรม (/event/<plan.id>): ลิงก์กลับ ชื่อหน้า ชื่องาน */
+.plan-page-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.plan-page-head p {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 17px;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .planner-slot,
+  .planner-detail summary::after {
+    transition: none;
+  }
+}

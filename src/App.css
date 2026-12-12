@@ -1,5 +1,6 @@
 html, body, #root {
   overflow-x: hidden;
+  overflow-x: clip; /* clip ไม่สร้างกล่องเลื่อน position: sticky จึงยังติดจอได้ (เบราว์เซอร์เก่าใช้ hidden แทน) */
   width: 100%;
   margin: 0;
   padding: 0;
