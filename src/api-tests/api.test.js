@@ -1,5 +1,5 @@
 // เทสต์ Vercel Function ใน api/scores.js โดยจำลอง Upstash Redis REST ด้วย fetch ปลอม
-const handler = require('../api/scores');
+const handler = require('../../api/scores');
 
 const { cleanName, cleanScore } = handler;
 

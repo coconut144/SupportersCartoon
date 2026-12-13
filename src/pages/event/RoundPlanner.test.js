@@ -1,5 +1,5 @@
 import { render, screen, within, fireEvent, waitFor } from '@testing-library/react';
-import events from './data/events.json';
+import events from '../../data/events.json';
 import RoundPlanner, { planTotals, cutoffTime, planImageData, pickedDates, scheduleImageData } from './RoundPlanner';
 import { drawPlanImage, planImageHeight } from './planImage';
 

@@ -1,13 +1,13 @@
-import './Section.css';
+import '../../components/Section.css';
 import './Game.css';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   KINDS, CARD_W, CARD_H, fetchAllHearts, heartsToCsv, describeDesign, thaiTime, drawHeartCard,
-} from './game/hearts';
-import { loadCertificateFonts } from './game/certificate';
+} from '../../game/hearts';
+import { loadCertificateFonts } from '../../game/certificate';
 import { HeartNote, downloadBlob } from './HeartPage';
-import features from './features.json';
+import features from '../../config/features.json';
 
 const kindLabel = (id) => KINDS.find((kind) => kind.id === id).label;
 const fileSafe = (text) => text.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 30) || 'card';

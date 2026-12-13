@@ -3,7 +3,7 @@ import App from './App';
 import videos from './data/videos.json';
 
 // เทสต์ในไฟล์นี้ทดสอบหน้าเกียรติบัตร / Heart to Heart ตอนเปิดใช้งาน (ตอนปิดดูที่ features.test.js)
-jest.mock('./features.json', () => ({ certificate: true, hearts: true }));
+jest.mock('./config/features.json', () => ({ certificate: true, hearts: true }));
 
 beforeEach(() => {
   window.history.pushState({}, '', '/');

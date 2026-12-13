@@ -1,8 +1,8 @@
-import './Section.css';
+import '../../components/Section.css';
 import './Work.css';
 import React, { useState } from 'react';
-import videos from './data/videos.json';
-import { formatDate } from './data/format';
+import videos from '../../data/videos.json';
+import { formatDate } from '../../data/format';
 
 // หมวดที่ตั้ง "sort": "newest" จะเรียงคลิปจากวันที่ลงล่าสุดก่อน เพิ่มคลิปใหม่ตรงไหนก็ได้ในไฟล์
 const itemsOf = (category) =>

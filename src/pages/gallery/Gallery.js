@@ -1,4 +1,4 @@
-import './Section.css';
+import '../../components/Section.css';
 import './Gallery.css';
 import React from 'react';
 

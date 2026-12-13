@@ -1,9 +1,9 @@
-// ตอนปิดใช้งานตาม src/features.json: ไม่มีการ์ดในหน้าเกม ลิงก์เดิมพากลับหน้าเกม และ api ไม่รับการ์ดใหม่
+// ตอนปิดใช้งานตาม src/config/features.json: ไม่มีการ์ดในหน้าเกม ลิงก์เดิมพากลับหน้าเกม และ api ไม่รับการ์ดใหม่
 import { render, screen } from '@testing-library/react';
-import App from './App';
+import App from '../App';
 import features from './features.json';
 
-const handler = require('../api/hearts');
+const handler = require('../../api/hearts');
 
 const off = !features.certificate && !features.hearts;
 

@@ -1,12 +1,12 @@
 import './Home.css';
 import React from 'react';
 import { Link } from 'react-router-dom';
-import artist from './data/artist.json';
-import { upcoming } from './data/events';
-import { formatDate } from './data/format';
-import { countdownOf } from './data/countdown';
-import useNow from './useNow';
-import Ticket from './Ticket';
+import artist from '../../data/artist.json';
+import { upcoming } from '../../data/events';
+import { formatDate } from '../../data/format';
+import { countdownOf } from '../../data/countdown';
+import useNow from '../../components/useNow';
+import Ticket from '../../components/Ticket';
 import FollowLinks from './FollowLinks';
 
 const facts = [

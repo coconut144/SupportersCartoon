@@ -1,7 +1,7 @@
-import './Section.css';
+import '../../components/Section.css';
 import React from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import events from './data/events.json';
+import events from '../../data/events.json';
 import RoundPlanner from './RoundPlanner';
 
 // หน้าตารางกิจกรรมของงาน (/event/<plan.id>) เปิดจากปุ่ม "ตารางกิจกรรม" บนตั๋ว

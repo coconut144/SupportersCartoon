@@ -22,7 +22,7 @@
 // แอดมินลบการ์ดได้จาก Upstash Console: HDEL hearts:data <id> แล้ว ZREM hearts:order <id>
 
 const crypto = require('crypto');
-const features = require('../src/features.json'); // "hearts": false = ปิดรับการ์ดใหม่ (แอดมินยังโหลดการ์ดเดิมได้)
+const features = require('../src/config/features.json'); // "hearts": false = ปิดรับการ์ดใหม่ (แอดมินยังโหลดการ์ดเดิมได้)
 
 const ORDER_KEY = 'hearts:order';
 const DATA_KEY = 'hearts:data';
@@ -32,7 +32,7 @@ const MESSAGE_MAX = 300;
 const RATE_LIMIT = 5;      // ส่งได้กี่ครั้งต่อนาทีต่อ IP
 const ADMIN_RATE_LIMIT = 10; // ลองรหัสแอดมินได้กี่ครั้งต่อนาทีต่อ IP
 
-// ต้องตรงกับตัวเลือกใน src/game/hearts.js (มีเทสต์เทียบให้ใน src/hearts.api.test.js)
+// ต้องตรงกับตัวเลือกใน src/game/hearts.js (มีเทสต์เทียบให้ใน src/api-tests/hearts.api.test.js)
 const KIND_LABELS = { wish: 'คำอวยพร', cheer: 'ให้กำลังใจ' };
 const COLOR_LABELS = ['ชมพู', 'เหลือง', 'ฟ้า', 'เขียว', 'ม่วง'];
 const STICKERS = ['💖', '🌷', '⭐', '🎀', '🍰', '🌈', '🐣', '✨'];

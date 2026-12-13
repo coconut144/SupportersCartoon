@@ -1,10 +1,10 @@
-import './Section.css';
+import '../../components/Section.css';
 import './Game.css';
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { readBest, readHistory, summarize } from './game/shared';
-import { readMember } from './game/fanCard';
-import features from './features.json';
+import { readBest, readHistory, summarize } from '../../game/shared';
+import { readMember } from '../../game/fanCard';
+import features from '../../config/features.json';
 
 const games = [
   {

@@ -1,9 +1,9 @@
-import './Section.css';
+import '../../components/Section.css';
 import './Game.css';
 import React, { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { QUESTION_COUNT, buildQuiz, rankOf } from './game/quiz';
-import { SITE_URL, readBest, saveBest, shareScore } from './game/shared';
+import { QUESTION_COUNT, buildQuiz, rankOf } from '../../game/quiz';
+import { SITE_URL, readBest, saveBest, shareScore } from '../../game/shared';
 
 const BEST_KEY = 'quiz-best';
 

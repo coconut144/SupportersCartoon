@@ -1,9 +1,9 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import './index.css';
-import './Christmas.css';
+import './styles/index.css';
+import './styles/Christmas.css';
 import App from './App';
-import { applySeasonTheme } from './season';
+import { applySeasonTheme } from './theme/season';
 import reportWebVitals from './reportWebVitals';
 
 // ธีมตามเทศกาล (ธันวาคม = คริสต์มาส) ใส่ก่อนวาดหน้าแรก

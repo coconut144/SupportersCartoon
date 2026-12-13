@@ -1,8 +1,8 @@
-import './Section.css';
+import '../../components/Section.css';
 import './Game.css';
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { pickWish, readWishParams } from './game/wish';
+import { pickWish, readWishParams } from '../../game/wish';
 
 // หน้าที่เปิดจาก QR บนบัตรแฟนคลับ: สุ่มคำอวยพร 1 ข้อ กดสุ่มใหม่ได้
 function WishPage() {

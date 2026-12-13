@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { fetchTop, submitScore, readName, saveName } from './game/leaderboard';
+import { fetchTop, submitScore, readName, saveName } from '../../game/leaderboard';
 
 const NAME_MAX = 16;
 

@@ -1,27 +1,27 @@
-import './App.css';
-import './Header.css';
+import './styles/App.css';
+import './styles/Header.css';
 import { BrowserRouter as Router, Routes, Route, Navigate, NavLink, Link, useLocation, useNavigationType } from 'react-router-dom';
-import Home from './Home';
-import Event from './Event';
-import PlanPage from './PlanPage';
-import Work from './Work';
-import Gallery from './Gallery';
-import Support from './Support';
-import GameHub from './GameHub';
-import NaamtokGame from './NaamtokGame';
-import NextGirlsGame from './NextGirlsGame';
-import QuizGame from './QuizGame';
-import FanCardMaker from './FanCardMaker';
-import CertificateMaker from './CertificateMaker';
-import HeartPage from './HeartPage';
-import HeartAdmin from './HeartAdmin';
-import WishPage from './WishPage';
-import Footer from './Footer';
-import Splash from './Splash';
-import features from './features.json';
+import Home from './pages/home/Home';
+import Event from './pages/event/Event';
+import PlanPage from './pages/event/PlanPage';
+import Work from './pages/work/Work';
+import Gallery from './pages/gallery/Gallery';
+import Support from './pages/support/Support';
+import GameHub from './pages/game/GameHub';
+import NaamtokGame from './pages/game/NaamtokGame';
+import NextGirlsGame from './pages/game/NextGirlsGame';
+import QuizGame from './pages/game/QuizGame';
+import FanCardMaker from './pages/game/FanCardMaker';
+import CertificateMaker from './pages/game/CertificateMaker';
+import HeartPage from './pages/game/HeartPage';
+import HeartAdmin from './pages/game/HeartAdmin';
+import WishPage from './pages/game/WishPage';
+import Footer from './components/Footer';
+import Splash from './components/Splash';
+import features from './config/features.json';
 import { useEffect, useRef } from 'react';
 
-// เปิด/ปิดหน้าได้ที่ src/features.json (ปิดแล้วเข้าลิงก์เดิมจะพากลับไปหน้าเกม)
+// เปิด/ปิดหน้าได้ที่ src/config/features.json (ปิดแล้วเข้าลิงก์เดิมจะพากลับไปหน้าเกม)
 const ifOn = (feature, element) => (features[feature] ? element : <Navigate to="/game" replace />);
 
 

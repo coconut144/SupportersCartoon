@@ -1,4 +1,4 @@
-/* ธีมคริสต์มาสทั้งเว็บ: เปิดเมื่อ <html> มี class theme-christmas (ดู src/season.js)
+/* ธีมคริสต์มาสทั้งเว็บ: เปิดเมื่อ <html> มี class theme-christmas (ดู src/theme/season.js)
    เปลี่ยนแค่ชุดสีกับของตกแต่ง หน้าตาและเลย์เอาต์เหมือนเดิม
    สีที่มีตัวหนังสือ --ink วางทับ (--pink, --sky) ยังอ่านชัดเกิน 4.5:1 */
 .theme-christmas {

@@ -1,7 +1,7 @@
 import './FollowLinks.css';
 import React from 'react';
-import socials from './data/socials.json';
-import { BrandIcon } from './BrandIcon';
+import socials from '../../data/socials.json';
+import { BrandIcon } from '../../components/BrandIcon';
 
 // ลิงก์บัญชีของน้องอยู่ใน src/data/socials.json
 // ชื่อบัญชีดึงจาก @... ท้ายคำอธิบาย สีไอคอนเป็นสีประจำแบรนด์ตาม id

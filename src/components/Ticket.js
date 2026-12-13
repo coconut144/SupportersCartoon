@@ -1,8 +1,8 @@
 import './Ticket.css';
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { eventDateParts, formatEventDate } from './data/format';
-import { saleOf } from './data/sale';
+import { eventDateParts, formatEventDate } from '../data/format';
+import { saleOf } from '../data/sale';
 import useNow from './useNow';
 
 // แฮชแท็กของงาน (#BNK48ChildrensDay2027) ลิงก์ไปหน้าแฮชแท็กบน Facebook

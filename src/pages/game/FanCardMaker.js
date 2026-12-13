@@ -1,12 +1,12 @@
-import './Section.css';
+import '../../components/Section.css';
 import './Game.css';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   CARD_W, CARD_H, NAME_MAX, LOOK_OPTIONS, cleanName, readMember, saveMember, drawFanCard, loadCardFonts,
-} from './game/fanCard';
-import { readName } from './game/leaderboard';
-import { wishUrl } from './game/wish';
+} from '../../game/fanCard';
+import { readName } from '../../game/leaderboard';
+import { wishUrl } from '../../game/wish';
 
 const FILE_NAME = 'cartoon-fan-card.png';
 

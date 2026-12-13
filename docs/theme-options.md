@@ -2,7 +2,7 @@
 
 ไฟล์นี้เก็บชุดสีที่เคยลองไว้ เว็บตอนนี้ใช้ **โทนเดิม (ครีม)** อยู่
 
-ทุกชุดเปลี่ยนแค่สี ไม่เปลี่ยนการจัดวาง สีหลักของเว็บอยู่ใน `:root` ของ `src/index.css`
+ทุกชุดเปลี่ยนแค่สี ไม่เปลี่ยนการจัดวาง สีหลักของเว็บอยู่ใน `:root` ของ `src/styles/index.css`
 วิธีใช้: คัดลอกค่าในชุดที่ต้องการไปแทนบรรทัดเดียวกันใน `:root` แล้วทำตาม "ไฟล์อื่นที่ต้องแก้" ของชุดนั้น
 
 กฎการใช้สีที่ใช้กับทุกชุด
@@ -55,10 +55,10 @@
 
 ไฟล์อื่นที่ต้องแก้
 
-- `src/Ticket.css` ใน `.ticket.is-past .ticket-stub` เปลี่ยน `background: #efe8dc;` เป็น `background: #e6eef8;`
+- `src/components/Ticket.css` ใน `.ticket.is-past .ticket-stub` เปลี่ยน `background: #efe8dc;` เป็น `background: #e6eef8;`
 - `public/index.html` เปลี่ยน `<meta name="theme-color" content="#fbf8f2" />` เป็น `#f3f9ff`
 - `public/manifest.json` เปลี่ยน `theme_color` และ `background_color` เป็น `#f3f9ff`
-- `src/App.css` เพิ่มแสงฟุ้งต่อท้ายไฟล์
+- `src/styles/App.css` เพิ่มแสงฟุ้งต่อท้ายไฟล์
 
 ```css
 /* แสงฟุ้งสองจุดด้านหลังเนื้อหา: ชมพูมุมขวาบน ฟ้าฝั่งซ้าย (สีอย่างเดียว ไม่กระทบการจัดวาง) */

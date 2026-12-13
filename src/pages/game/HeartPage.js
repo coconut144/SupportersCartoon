@@ -1,14 +1,14 @@
-import './Section.css';
+import '../../components/Section.css';
 import './Game.css';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   NAME_MAX, MESSAGE_MAX, KINDS, COLORS, STICKERS, PATTERNS, FONTS, DEFAULT_DRAFT, CARD_W, CARD_H,
   countChars, tiltOf, readToken, readDraft, saveDraft, fetchTotal, sendHeart, pickSuggestion, drawHeartCard,
-} from './game/hearts';
-import { loadCertificateFonts } from './game/certificate';
-import { readMember } from './game/fanCard';
-import { readName } from './game/leaderboard';
+} from '../../game/hearts';
+import { loadCertificateFonts } from '../../game/certificate';
+import { readMember } from '../../game/fanCard';
+import { readName } from '../../game/leaderboard';
 
 const FILE_NAME = 'heart-to-heart-card.png';
 

@@ -1,8 +1,8 @@
-import './Section.css';
+import '../../components/Section.css';
 import './Event.css';
 import React from 'react';
-import { upcoming, past } from './data/events';
-import Ticket from './Ticket';
+import { upcoming, past } from '../../data/events';
+import Ticket from '../../components/Ticket';
 
 // สีต้นขั้วสลับชมพู/ฟ้า งานแรกที่กำลังจะมาติดสติกเกอร์ "ไปกัน!"
 function TicketList({ items, isPast = false }) {

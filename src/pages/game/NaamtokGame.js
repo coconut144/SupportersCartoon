@@ -1,10 +1,10 @@
-import './Section.css';
+import '../../components/Section.css';
 import './Game.css';
 import React, { useCallback, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { W, H, MAX_MISSES, GOLDEN_POINTS, createState, start, update, tap, render } from './game/naamtok';
-import { SITE_URL, readBest, saveBest, readHistory, addRun, shareScore, useGameLoop } from './game/shared';
-import { RES } from './game/pixel';
+import { W, H, MAX_MISSES, GOLDEN_POINTS, createState, start, update, tap, render } from '../../game/naamtok';
+import { SITE_URL, readBest, saveBest, readHistory, addRun, shareScore, useGameLoop } from '../../game/shared';
+import { RES } from '../../game/pixel';
 import RunHistory from './RunHistory';
 import Leaderboard from './Leaderboard';
 

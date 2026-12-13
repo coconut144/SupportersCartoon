@@ -1,8 +1,8 @@
-import './Section.css';
+import '../../components/Section.css';
 import './Support.css';
 import React from 'react';
-import channels from './data/support.json';
-import { BrandIcon } from './BrandIcon';
+import channels from '../../data/support.json';
+import { BrandIcon } from '../../components/BrandIcon';
 
 // ช่องทางที่มี QR เป็นบัตรเข้ากลุ่มใบใหญ่ด้านบน ส่วนช่องทางที่มีแค่ลิงก์เป็นแถวโลโก้พร้อมชื่อบัญชี
 const withQr = channels.filter((channel) => channel.qr);

@@ -1,13 +1,13 @@
-import './Section.css';
+import '../../components/Section.css';
 import './Game.css';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   PROJECTS, ROLES, OTHER, LIMITS, TEMPLATES, SIZES, SIGNER_NAME, SIGNER, DEFAULT_DESIGN,
   sizeOf, todayIso, buildCertificate, randomLook, drawCertificate, loadCertificateFonts,
-} from './game/certificate';
-import { readMember } from './game/fanCard';
-import { readName } from './game/leaderboard';
+} from '../../game/certificate';
+import { readMember } from '../../game/fanCard';
+import { readName } from '../../game/leaderboard';
 
 const FILE_NAME = 'cartoon-certificate.png';
 

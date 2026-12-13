@@ -17,28 +17,34 @@ npm run build  # สร้างไฟล์สำหรับ deploy ไว้�
 
 ```
 src/
-  App.js          header, เมนู และ routes
-  Home.js         หน้าหลัก (hero + โปรไฟล์ศิลปิน + งานถัดไป)
-  Event.js        กิจกรรม
-  Ticket.js       ตั๋วกิจกรรม ใช้ร่วมกันในหน้าหลักและหน้ากิจกรรม
-  data/countdown.js นับถอยหลังถึงงานถัดไป (อ่านเวลาเริ่มจากบรรทัดแรกของ schedule ตามเวลาไทย)
-  Work.js         วิดีโอ (คลิป YouTube)
-  Support.js      ซัพพอร์ต (OPC, TikTok และ X แฟนคลับ)
-  GameHub.js      หน้ารวมเกม
-  NaamtokGame.js  เกมน้ำตกไม่ผัก (logic อยู่ใน game/naamtok.js)
-  NextGirlsGame.js  เกม Stage Runner (logic อยู่ใน game/nextGirls.js · URL และ key ข้อมูลยังเป็น next-girls)
-  game/           logic เกม, pixel art ที่ใช้ร่วมกัน (pixel.js) และสถิติ/แชร์ (shared.js)
-  Leaderboard.js  ตารางอันดับรวม + ช่องลงชื่อหลังจบรอบ (คุยกับ api/scores.js)
-  QuizGame.js     ควิซ "รู้จักน้องการ์ตูนแค่ไหน?" (คำถามสร้างจาก artist.json / videos.json ใน game/quiz.js)
-  FanCardMaker.js ทำบัตรแฟนคลับ บันทึกเป็นรูป 1080 × 1920 (วาดใน game/fanCard.js)
-  RunHistory.js   ประวัติ 5 รอบล่าสุดในเครื่อง
+  index.js          จุดเริ่มของเว็บ (CRA บังคับให้อยู่ตรงนี้ เช่นเดียวกับ setupTests.js)
+  App.js            header, เมนู และ routes
+  styles/           CSS ระดับทั้งเว็บ
+                      index.css สี ฟอนต์ และคอมโพเนนต์ที่ใช้ทุกหน้า (เทปกาว, สติกเกอร์, ปุ่ม),
+                      App.css, Header.css หัวเว็บ, Christmas.css ธีมคริสต์มาส
+  theme/            season.js เปิดธีมคริสต์มาสตามช่วงเวลา
+  config/           features.json เปิด/ปิดหน้าเกียรติบัตรและการ์ดหัวใจ (api/hearts.js อ่านไฟล์นี้ด้วย)
+  api-tests/        เทสต์ของ Vercel Function ใน api/ (ต้องอยู่ใน src เทสต์ถึงจะรัน)
+  pages/            แต่ละหน้าอยู่ในโฟลเดอร์ของตัวเอง (โค้ด + CSS + เทสต์ของหน้านั้น)
+    home/           หน้าหลัก Home.js (hero + โปรไฟล์ศิลปิน + งานถัดไป) และปุ่มติดตาม FollowLinks.js
+    event/          หน้ากิจกรรม Event.js, หน้าจัดรอบ PlanPage.js + RoundPlanner.js, วาดรูปแผน planImage.js
+    work/           หน้าวิดีโอ Work.js (คลิป YouTube)
+    gallery/        หน้าแกลเลอรี Gallery.js
+    support/        หน้าซัพพอร์ต Support.js (OPC, TikTok และ X แฟนคลับ)
+    game/           หน้ารวมเกม GameHub.js และทุกหน้าในหมวดเกม
+                      NaamtokGame.js เกมน้ำตกไม่ผัก, NextGirlsGame.js เกม Stage Runner (URL และ key ยังเป็น next-girls),
+                      QuizGame.js ควิซ, FanCardMaker.js บัตรแฟนคลับ 1080 × 1920, CertificateMaker.js เกียรติบัตร,
+                      HeartPage.js / HeartAdmin.js การ์ดหัวใจ, WishPage.js คำอวยพร,
+                      Leaderboard.js ตารางอันดับรวม (คุยกับ api/scores.js), RunHistory.js ประวัติ 5 รอบล่าสุด
+  components/       ส่วนที่ใช้ร่วมกันหลายหน้า
+                      Ticket.js ตั๋วกิจกรรม (หน้าหลัก + หน้ากิจกรรม), BrandIcon.js ไอคอนแบรนด์, Footer.js ท้ายเว็บ,
+                      Splash.js หน้าเปิดเว็บ, Section.css สไตล์หัวข้อของทุกหน้า, useNow.js เวลาปัจจุบัน
+  game/             logic เกมและการวาดรูป (ไม่มีหน้าเว็บ), pixel art ที่ใช้ร่วมกัน (pixel.js) และสถิติ/แชร์ (shared.js)
+  data/             ข้อมูลทั้งหมดของเว็บ และตัวช่วยจัดรูปแบบวันที่/นับถอยหลัง/รอบขาย
 api/
-  scores.js       Vercel Function ของตารางอันดับรวม เก็บใน Upstash Redis
-  Footer.js       ช่องทางการติดตาม แสดงท้ายทุกหน้า
-  icons.js        ไอคอนเส้นที่ใช้ในปุ่มและการ์ด
-  index.css       สี ฟอนต์ และคอมโพเนนต์ที่ใช้ทุกหน้า (เทปกาว, สติกเกอร์, ปุ่ม)
-  data/           ข้อมูลทั้งหมดของเว็บ
-public/images/    รูปภาพ
+  scores.js         Vercel Function ของตารางอันดับรวม เก็บใน Upstash Redis
+  hearts.js         Vercel Function ของการ์ดหัวใจ
+public/images/      รูปภาพ
 ```
 
 ## อัปเดตข้อมูล

@@ -1,9 +1,9 @@
 // เทสต์ Vercel Function ใน api/hearts.js โดยจำลอง Upstash Redis REST ด้วย fetch ปลอม
-jest.mock('./features.json', () => ({ certificate: true, hearts: true }));
-const handler = require('../api/hearts');
+jest.mock('../config/features.json', () => ({ certificate: true, hearts: true }));
+const handler = require('../../api/hearts');
 
 const { cleanText, heartId, NAME_MAX, MESSAGE_MAX, LABELS } = handler;
-const client = require('./game/hearts');
+const client = require('../game/hearts');
 
 const TOKEN_A = 'aaaaaaaa-1111-2222-3333-444444444444';
 const TOKEN_B = 'bbbbbbbb-1111-2222-3333-444444444444';
