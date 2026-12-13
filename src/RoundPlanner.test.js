@@ -263,3 +263,34 @@ test('รูปตารางกิจกรรม: ครบทุกวัน
     .forEach((t) => expect(written).toContain(t));
   expect(written.some((t) => /^รวม/.test(t))).toBe(false);
 });
+
+test('รูปที่บันทึกมีรูปจิ๋วน้องการ์ตูนมุมขวาของแถบหัว ถ้าโหลดรูปไม่ได้ก็ยังวาดรูปได้', () => {
+  const makeCtx = () => {
+    const calls = { text: [], images: [] };
+    const ctx = new Proxy({}, {
+      get: (target, key) => {
+        if (key === 'fillText') return (t) => calls.text.push(t);
+        if (key === 'drawImage') return (...args) => calls.images.push(args);
+        if (key === 'measureText') return (t) => ({ width: t.length * 7 });
+        if (key in target) return target[key];
+        return () => {};
+      },
+      set: (target, key, value) => { target[key] = value; return true; },
+    });
+    return { ctx, calls };
+  };
+  const data = scheduleImageData(plan);
+  const sticker = { width: 200, height: 200 };
+
+  const withSticker = makeCtx();
+  drawPlanImage(withSticker.ctx, data, sticker);
+  expect(withSticker.calls.images).toHaveLength(1);
+  expect(withSticker.calls.images[0][0]).toBe(sticker);
+  expect(withSticker.calls.text).not.toContain('❄ ✦ ❄');
+  expect(withSticker.calls.text).toContain('ตารางกิจกรรม · 25–27 ธ.ค. 2026');
+
+  const without = makeCtx();
+  drawPlanImage(without.ctx, data);
+  expect(without.calls.images).toHaveLength(0);
+  expect(without.calls.text).toContain('❄ ✦ ❄');
+});

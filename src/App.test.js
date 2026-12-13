@@ -1,4 +1,4 @@
-import { render, screen, within, fireEvent } from '@testing-library/react';
+import { render, screen, within, fireEvent, act } from '@testing-library/react';
 import App from './App';
 import videos from './data/videos.json';
 
@@ -140,6 +140,26 @@ test('ปุ่มตารางกิจกรรมบนตั๋วเป�
   expect(screen.getByText('BNK48 & CGM48 Santy Factory')).toBeInTheDocument();
   expect(screen.getByLabelText('สรุปแผน')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: '← Events' })).toHaveAttribute('href', '/event');
+});
+
+test('เปลี่ยนหน้าจากเมนูแล้วเริ่มที่บนสุด แต่กดย้อนกลับไม่บังคับขึ้นบนสุด', () => {
+  const scrollTo = jest.spyOn(window, 'scrollTo').mockImplementation(() => {});
+  window.history.pushState({}, '', '/event');
+  render(<App />);
+  scrollTo.mockClear();
+
+  fireEvent.click(within(screen.getByRole('navigation', { name: 'เมนูหลัก' })).getByRole('link', { name: 'Videos' }));
+  expect(window.location.pathname).toBe('/work');
+  expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ top: 0, left: 0 }));
+
+  // ย้อนกลับ/ไปข้างหน้าของเบราว์เซอร์ (popstate) ปล่อยให้เบราว์เซอร์คืนตำแหน่งเดิมเอง
+  scrollTo.mockClear();
+  act(() => {
+    window.history.pushState({ usr: null, key: 'back', idx: 0 }, '', '/event');
+    window.dispatchEvent(new PopStateEvent('popstate', { state: window.history.state }));
+  });
+  expect(window.location.pathname).toBe('/event');
+  expect(scrollTo).not.toHaveBeenCalled();
 });
 
 test('ลิงก์ตารางกิจกรรมของงานที่ไม่มี พากลับหน้า Events', () => {

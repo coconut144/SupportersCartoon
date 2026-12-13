@@ -1,6 +1,6 @@
 import './App.css';
 import './Header.css';
-import { BrowserRouter as Router, Routes, Route, Navigate, NavLink, Link } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, NavLink, Link, useLocation, useNavigationType } from 'react-router-dom';
 import Home from './Home';
 import Event from './Event';
 import PlanPage from './PlanPage';
@@ -40,11 +40,23 @@ function useHeaderHeight(ref) {
   }, [ref]);
 }
 
+// เปลี่ยนหน้า (กดเมนู/ลิงก์) ให้เริ่มที่บนสุดของหน้าใหม่ ไม่ค้างตำแหน่งเลื่อนของหน้าเดิม
+// ยกเว้นกดย้อนกลับ/ไปข้างหน้าของเบราว์เซอร์ (POP) ปล่อยให้เบราว์เซอร์คืนตำแหน่งเดิมให้
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  const navigationType = useNavigationType();
+  useEffect(() => {
+    if (navigationType !== 'POP') window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [pathname, navigationType]);
+  return null;
+}
+
 function App() {
   const headerRef = useRef(null);
   useHeaderHeight(headerRef);
   return (
     <Router>
+      <ScrollToTop />
       <div className="App">
         <Splash />
         <header className="main-header" ref={headerRef}>

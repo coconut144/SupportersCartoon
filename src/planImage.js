@@ -13,6 +13,12 @@ const DAY_GAP = 14;
 const STAGE_H = 32;   // ช่วงเวที: บรรทัดเดียว ไม่มีหมายเหตุ
 const TOTAL_H = 96;
 const FOOT_H = 44;
+// รูปจิ๋วน้องการ์ตูน (ตัดพื้นหลังแล้ว) ใส่หมวกซานต้า มุมขวาคร่อมแถบหัวกับแถบลายลูกกวาด
+const STICKER_H = 88;  // ความสูงหัวน้อง (ไม่รวมหมวก)
+const STICKER_X = 453; // จุดกึ่งกลางหัวน้อง
+const STICKER_Y = 97;
+const STICKER_SPACE = 118; // ที่เว้นด้านขวาของแถบหัวไม่ให้ชื่องานทับ
+export const STICKER_SRC = '/images/plan-sticker.png';
 
 const C = {
   paper: '#fffaf2',
@@ -77,7 +83,66 @@ function text(ctx, value, x, y, { font, color, align = 'left', max } = {}) {
     total: 'รวม 3 รอบ · 8 Ticket', baht: '2,000 บาท',   // ไม่ใส่ = ไม่มีส่วนยอดรวม (รูปตารางทั้งงาน)
   }
 */
-export function drawPlanImage(ctx, data) {
+// หมวกซานต้า วาดในหน่วยที่หัวน้องสูง 100 (กึ่งกลางหัวที่ 0,0 กลางหัวด้านบนอยู่ราว y = -37)
+function drawSantaHat(ctx) {
+  // ตัวหมวกแดง ปลายพับไปทางขวา
+  ctx.beginPath();
+  ctx.moveTo(-31, -36);
+  ctx.quadraticCurveTo(-20, -94, 27, -87);
+  ctx.quadraticCurveTo(17, -64, 31, -36);
+  ctx.closePath();
+  ctx.fillStyle = '#d4213d';
+  ctx.fill();
+  // เงาด้านขวาของหมวก
+  ctx.beginPath();
+  ctx.moveTo(8, -40);
+  ctx.quadraticCurveTo(12, -70, 27, -87);
+  ctx.quadraticCurveTo(17, -64, 31, -36);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(120, 0, 20, 0.25)';
+  ctx.fill();
+  // ขอบขนสีขาว
+  ctx.beginPath();
+  ctx.arc(-29.5, -36.5, 7.5, Math.PI / 2, (Math.PI * 3) / 2);
+  ctx.arc(29.5, -36.5, 7.5, -Math.PI / 2, Math.PI / 2);
+  ctx.closePath();
+  ctx.fillStyle = '#fff';
+  ctx.fill();
+  ctx.strokeStyle = '#e4dccf';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  // ปอมปอม
+  ctx.beginPath();
+  ctx.arc(28, -86, 8, 0, Math.PI * 2);
+  ctx.fillStyle = '#fff';
+  ctx.fill();
+  ctx.stroke();
+}
+
+// รูปจิ๋ว: หัวน้องไม่มีพื้นหลัง ใส่หมวกซานต้า เอียงเล็กน้อย มีเงาบางๆ ให้ลอยจากพื้น
+function drawSticker(ctx, img) {
+  const k = STICKER_H / 100;
+  const w = (100 * img.width) / img.height;
+  ctx.save();
+  ctx.translate(STICKER_X, STICKER_Y);
+  ctx.rotate(0.14); // เอียงไปทางขวา
+  ctx.scale(k, k);
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.28)';
+  ctx.shadowBlur = 6;
+  ctx.shadowOffsetY = 2;
+  ctx.drawImage(img, -w / 2, -50, w, 100);
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.18)';
+  ctx.shadowBlur = 4;
+  // หมวกเล็กกว่าหัวนิดหน่อย ให้จุกผมโผล่ออกมาสองข้าง
+  ctx.translate(0, -34);
+  ctx.scale(0.78, 0.78);
+  ctx.translate(0, 36);
+  drawSantaHat(ctx);
+  ctx.restore();
+}
+
+// sticker = รูปที่โหลดแล้ว (ไม่ใส่ = ไม่มีรูปจิ๋ว)
+export function drawPlanImage(ctx, data, sticker) {
   const W = IMAGE_W;
   const H = planImageHeight(data);
   ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
@@ -98,15 +163,20 @@ export function drawPlanImage(ctx, data) {
   // แถบหัวเขียว + ขอบลายลูกกวาด
   ctx.fillStyle = C.head;
   ctx.fillRect(0, 0, W, HEAD_H);
-  text(ctx, '❄ ✦ ❄', W - PAD, 26, { font: '500 14px Prompt', color: 'rgba(255,255,255,0.5)', align: 'right' });
-  text(ctx, data.title, PAD, 50, { font: '600 28px Prompt', color: '#fff', max: W - PAD * 2 - 70 });
-  text(ctx, data.subtitle, PAD, 78, { font: '500 16px Prompt', color: C.gold, max: W - PAD * 2 });
+  const headTextW = W - PAD * 2 - (sticker ? STICKER_SPACE : 0);
+  if (!sticker) {
+    text(ctx, '❄ ✦ ❄', W - PAD, 26, { font: '500 14px Prompt', color: 'rgba(255,255,255,0.5)', align: 'right' });
+  }
+  text(ctx, data.title, PAD, 50, { font: '600 28px Prompt', color: '#fff', max: sticker ? headTextW : W - PAD * 2 - 70 });
+  text(ctx, data.subtitle, PAD, 78, { font: '500 16px Prompt', color: C.gold, max: headTextW });
   for (let x = 0; x < W; x += 24) {
     ctx.fillStyle = C.red;
     ctx.fillRect(x, HEAD_H, 12, STRIPE_H);
     ctx.fillStyle = '#fff';
     ctx.fillRect(x + 12, HEAD_H, 12, STRIPE_H);
   }
+  // รูปจิ๋ววาดหลังแถบลาย ให้คร่อมลงมาบนพื้นครีม
+  if (sticker) drawSticker(ctx, sticker);
 
   // แต่ละวัน: ชื่อวัน แล้วรอบที่เลือก (เวลา ชื่อกิจกรรม จำนวน Ticket / หมายเหตุใต้ชื่อ)
   let y = HEAD_H + STRIPE_H + 20;
@@ -157,6 +227,18 @@ export function drawPlanImage(ctx, data) {
   text(ctx, data.footer, W / 2, y + 28, { font: '400 13px "Noto Sans Thai"', color: C.muted, align: 'center', max: W - PAD * 2 });
 }
 
+// โหลดรูปจิ๋ว (ไม่เกิน 3 วินาที) โหลดไม่ได้ก็วาดรูปแผนโดยไม่มีรูปจิ๋ว
+export function loadSticker(src = STICKER_SRC, timeout = 3000) {
+  if (typeof Image === 'undefined') return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const img = new Image();
+    const timer = setTimeout(() => resolve(null), timeout);
+    img.onload = () => { clearTimeout(timer); resolve(img); };
+    img.onerror = () => { clearTimeout(timer); resolve(null); };
+    img.src = src;
+  });
+}
+
 // วาดลง canvas ใหม่ (ไม่แสดงบนหน้า) แล้วคืนเป็น Blob PNG; เบราว์เซอร์ที่วาดไม่ได้คืน null
 export async function renderPlanImage(data) {
   const canvas = document.createElement('canvas');
@@ -164,7 +246,7 @@ export async function renderPlanImage(data) {
   if (!ctx) return null;
   canvas.width = IMAGE_W * SCALE;
   canvas.height = planImageHeight(data) * SCALE;
-  await loadPlanFonts();
-  drawPlanImage(ctx, data);
+  const [sticker] = await Promise.all([loadSticker(), loadPlanFonts()]);
+  drawPlanImage(ctx, data, sticker);
   return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
 }
