@@ -39,6 +39,19 @@ test('ตั๋วที่ผ่านไปแล้วไม่แสดง�
   expect(screen.queryByText('ปิดจองแล้ว')).not.toBeInTheDocument();
 });
 
+test('รูปเสริม (images) แปะต่อจากโปสเตอร์ กดแล้วเปิดรูปเต็ม', () => {
+  const withImages = {
+    ...event,
+    poster: '/images/events/poster.jpg',
+    images: [{ label: 'Official Merchandise', src: '/images/events/merch.jpg' }],
+  };
+  render(<Ticket event={withImages} now={at('2026-12-05T09:00')} />);
+  expect(screen.getByAltText('โปสเตอร์ Birthday Fanmeet')).toHaveAttribute('src', '/images/events/poster.jpg');
+  const merch = screen.getByAltText('Official Merchandise Birthday Fanmeet');
+  expect(merch).toHaveAttribute('src', '/images/events/merch.jpg');
+  expect(merch.closest('a')).toHaveAttribute('href', '/images/events/merch.jpg');
+});
+
 test('แฮชแท็กของงานลิงก์ไปหน้าแฮชแท็กบน Facebook', () => {
   render(<Ticket event={{ ...event, hashtags: ['#BNK48ChildrensDay2027'] }} now={at('2026-12-05T09:00')} />);
   expect(screen.getByRole('link', { name: '#BNK48ChildrensDay2027' }))

@@ -54,7 +54,7 @@ public/images/      รูปภาพ
 | ไฟล์ | ใช้กับ | หมายเหตุ |
 | --- | --- | --- |
 | `artist.json` | หน้าหลัก, footer | `birthDate` ใช้รูปแบบ `YYYY-MM-DD` · `source` คือที่มาของข้อมูล แสดงใต้ข้อมูลส่วนตัว |
-| `events.json` | กิจกรรม | ต้องมี `title` และ `date` (`YYYY-MM-DD`) ใส่เพิ่มได้: `location`, `schedule` (รายการเวลา), `note`, `poster` (รูปใน `public/images/events/`), `links` (`label` + `url`) งานจะแยกเป็น "ตั๋วที่กำลังจะใช้" / "ตั๋วที่เก็บไว้" ตามวันที่เอง งานที่ใกล้ที่สุดจะขึ้นในหน้าหลักด้วย |
+| `events.json` | กิจกรรม | ต้องมี `title` และ `date` (`YYYY-MM-DD`) ใส่เพิ่มได้: `location`, `schedule` (รายการเวลา), `note`, `poster` (รูปใน `public/images/events/`), `images` (รูปเสริมแปะต่อใต้โปสเตอร์ แต่ละรูปมี `label` + `src` เช่นรูปสินค้าจากโพสต์อัปเดต), `links` (`label` + `url`) งานจะแยกเป็น "ตั๋วที่กำลังจะใช้" / "ตั๋วที่เก็บไว้" ตามวันที่เอง งานที่ใกล้ที่สุดจะขึ้นในหน้าหลักด้วย |
 | `videos.json` | วิดีโอ | แบ่งเป็นหมวด (`categories`) แต่ละคลิปมี `title` และ `url` แบบ embed ของ YouTube (`https://www.youtube.com/embed/...`) ใส่ `date` (วันที่ลงคลิป) ได้ ชื่อหมวดจะกลายเป็นปุ่มกรองเอง หมวดที่ตั้ง `"sort": "newest"` จะเรียงคลิปใหม่สุดขึ้นก่อนเอง |
 | `socials.json` | footer | แต่ละรายการมี `name` และ `url` |
 | `support.json` | ซัพพอร์ต | รายการช่องทาง แต่ละอันมี `title`, `description` และใส่ `qr` (รูปใน `public/images/support/`), `url` + `label` (ข้อความบนปุ่ม) ได้ |

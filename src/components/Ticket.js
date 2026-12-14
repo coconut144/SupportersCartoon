@@ -75,10 +75,20 @@ function Ticket({ event, tone = 'pink', sticker, past = false, as: Tag = 'div', 
           )}
         </div>
 
-        {event.poster && (
-          <a href={event.poster} className="ticket-poster" target="_blank" rel="noopener noreferrer">
-            <img src={event.poster} alt={`โปสเตอร์ ${event.title}`} loading="lazy" />
-          </a>
+        {(event.poster || event.images) && (
+          <div className="ticket-posters">
+            {event.poster && (
+              <a href={event.poster} className="ticket-poster" target="_blank" rel="noopener noreferrer">
+                <img src={event.poster} alt={`โปสเตอร์ ${event.title}`} loading="lazy" />
+              </a>
+            )}
+            {/* รูปเสริมจากโพสต์อัปเดต (เช่นรูปสินค้า) แปะซ้อนใต้โปสเตอร์ */}
+            {(event.images || []).map((image) => (
+              <a key={image.src} href={image.src} className="ticket-poster is-extra" target="_blank" rel="noopener noreferrer">
+                <img src={image.src} alt={`${image.label} ${event.title}`} loading="lazy" />
+              </a>
+            ))}
+          </div>
         )}
       </div>
     </Tag>

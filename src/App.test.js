@@ -1,6 +1,7 @@
 import { render, screen, within, fireEvent, act } from '@testing-library/react';
 import App from './App';
 import videos from './data/videos.json';
+import events from './data/events.json';
 
 // เทสต์ในไฟล์นี้ทดสอบหน้าเกียรติบัตร / Heart to Heart ตอนเปิดใช้งาน (ตอนปิดดูที่ features.test.js)
 jest.mock('./config/features.json', () => ({ certificate: true, hearts: true }));
@@ -124,7 +125,7 @@ test('หน้ากิจกรรมแสดงงานจากไฟล�
   // ลิงก์ซื้อบัตรของงานที่มีช่วงจอง (sale) เปลี่ยนตามเวลา จึงนับเฉพาะลิงก์ Eventpop ที่คงที่
   const eventpop = screen.getAllByRole('link', { name: 'ซื้อบัตร' }).filter((a) => a.href.includes('eventpop'));
   expect(eventpop).toHaveLength(2);
-  expect(screen.getAllByAltText(/^โปสเตอร์ /)).toHaveLength(7);
+  expect(screen.getAllByAltText(/^โปสเตอร์ /)).toHaveLength(events.filter((e) => e.poster).length);
 });
 
 test('ปุ่มตารางกิจกรรมบนตั๋วเปิดหน้าใหม่ของงาน ไม่ฝังตารางไว้ในหน้า Events', () => {

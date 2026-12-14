@@ -115,7 +115,7 @@ test('บอกเวลาปิดรับแถว กติกา จำน
   expect(within(hachi).queryByText(/ปิดรับแถว/)).not.toBeInTheDocument();
   expect(within(hachi).getByText('ไม่ใช้ Ticket · ซื้อหน้างาน')).toBeInTheDocument();
   expect(within(hachi).getByText(/จ่ายเงินที่บูธ$/)).toBeInTheDocument();
-  expect(within(hachi).getByText(/สลับเมมเบอร์ทุก 30 นาที/)).toBeInTheDocument();
+  expect(within(hachi).getByText(/เต็ม 1 ชั่วโมงตลอดรอบ ไม่สลับกลุ่มเมมเบอร์/)).toBeInTheDocument();
 
   expect(screen.getByRole('heading', { name: /ข้อควรระวังและทริคการเดินสาย/ })).toBeInTheDocument();
   expect(screen.getByText(/วันอาทิตย์น้องลงบูธติดกัน 10:30–13:30/)).toBeInTheDocument();

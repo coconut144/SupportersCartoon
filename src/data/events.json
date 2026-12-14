@@ -80,6 +80,32 @@
     ]
   },
   {
+    "title": "The Mall Lifestore Keepers Club: พบกับสมาชิก BNK48 & CGM48",
+    "date": "2026-12-19",
+    "location": "Artist Zone, MCC Hall ชั้น 3, The Mall Lifestore Bangkapi",
+    "schedule": [
+      "18:00–19:00 Cartoon / Neen"
+    ],
+    "note": "สมาชิกผลัดกันขึ้นทีละคู่ 13:00–19:00: Emma / Rose · Nall / Wawa · Patt / Sindy · Galeya / Micha · L / Palmmy · Cartoon / Neen\nOfficial Merchandise ขายที่ Artist Zone 18–19 ธ.ค. เวลา 10:00–21:00\nในงานมี Exhibition เซ็มบัตซึจากซิงเกิลของ BNK48 และ Hachi Cha · งาน Keepers Club จัด 18–20 ธ.ค. 2026",
+    "poster": "/images/events/keepers-club-2026.jpg",
+    "images": [
+      {
+        "label": "Official Merchandise",
+        "src": "/images/events/keepers-club-2026-merch.jpg"
+      }
+    ],
+    "links": [
+      {
+        "label": "โพสต์ประกาศ",
+        "url": "https://web.facebook.com/share/p/1ELm7ijC67/"
+      },
+      {
+        "label": "Official Merchandise",
+        "url": "https://web.facebook.com/share/p/1EEXY2aDet/"
+      }
+    ]
+  },
+  {
     "title": "Luksorn BNK48 & Mail BNK48’s Birthday Fanmeet",
     "date": "2026-12-20",
     "location": "The Theater Hall, C Floor, The Bazaar Hotel Bangkok",
@@ -118,6 +144,10 @@
       {
         "label": "โพสต์ประกาศ",
         "url": "https://web.facebook.com/share/p/1JXePnB8kM/"
+      },
+      {
+        "label": "ประกาศอัปเดต Hachi Cha & Merch",
+        "url": "https://web.facebook.com/share/1JNAyrrwCk/"
       }
     ],
     "plan": {
@@ -232,7 +262,7 @@
           "desc": "บูธขายหน้างาน",
           "details": [
             "ไม่ใช้ Digital Event Ticket เลือกซื้อและจ่ายเงินที่บูธ",
-            "สลับเมมเบอร์ทุก 30 นาที (สอบถามรายละเอียดหน้าบูธ)"
+            "น้องอยู่บูธเต็ม 1 ชั่วโมงตลอดรอบ ไม่สลับกลุ่มเมมเบอร์ (อัปเดตจากประกาศ BNK48)"
           ]
         },
         "merch": {
@@ -240,7 +270,7 @@
           "desc": "บูธขายสินค้าที่ระลึกหน้างาน",
           "details": [
             "ไม่ใช้ Digital Event Ticket เลือกซื้อสินค้าและจ่ายเงินที่บูธ",
-            "สลับเมมเบอร์ทุก 30 นาที (สอบถามรายละเอียดหน้าบูธ)"
+            "น้องอยู่บูธเต็ม 1 ชั่วโมงตลอดรอบ ไม่สลับกลุ่มเมมเบอร์ (อัปเดตจากประกาศ BNK48)"
           ]
         }
       },
