@@ -26,15 +26,13 @@
 }
 
 .splash-name {
-  margin: 0;
-  font-family: var(--display);
-  font-size: clamp(64px, 18vw, 128px);
-  font-weight: 800;
-  line-height: 1;
-  color: var(--ink);
+  display: block;
+  width: clamp(240px, 74vw, 400px);
+  height: auto;
+  animation: splash-name 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
 }
 
-/* ลายมือ "♡ fan site" เอียงมุมขวาบน เหมือนโลโก้ที่หัวเว็บ */
+/* ลายมือ "♡ fan site" เอียงมุมขวาบน (มีเฉพาะหน้าโหลด หัวเว็บใช้โลโก้อย่างเดียว) */
 .splash-tag {
   position: absolute;
   left: 100%;
@@ -61,6 +59,10 @@
   animation: splash-tape 0.45s ease-out 0.9s forwards;
 }
 
+@keyframes splash-name {
+  from { opacity: 0; transform: translateY(40px) scale(0.8); }
+}
+
 @keyframes splash-tag {
   to { opacity: 1; transform: rotate(-8deg) translateY(0); }
 }
@@ -70,7 +72,7 @@
 }
 
 /* จอแคบ: ย้าย "fan site" ลงมาใต้ชื่อ ไม่ให้ล้นขอบขวา */
-@media (max-width: 520px) {
+@media (max-width: 720px) {
   .splash-tag {
     position: static;
     margin: 6px 0 0;

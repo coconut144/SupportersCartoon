@@ -60,7 +60,7 @@ function App() {
       <div className="App">
         <Splash />
         <header className="main-header" ref={headerRef}>
-          <Link to="/" className="site-name">Cartoon<small aria-hidden="true">♡ fan site</small></Link>
+          <Link to="/" className="site-name"><img src="/images/logo-cartoon.png" alt="Cartoon" width="800" height="300" /></Link>
 
           <nav className="main-nav" aria-label="เมนูหลัก">
             <NavLink to="/" end className="nav-link">Home</NavLink>

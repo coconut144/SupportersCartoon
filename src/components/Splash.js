@@ -1,6 +1,5 @@
 import './Splash.css';
 import React, { useEffect, useState } from 'react';
-import MaskRise from './MaskRise';
 
 const SEEN_KEY = 'splash-seen';
 const SHOW_MS = 1900; // เวลาที่แสดงก่อนเริ่มเลื่อนออก
@@ -18,7 +17,7 @@ function shouldShow() {
   return !reduce;
 }
 
-// หน้าโหลดเข้าสู่เว็บ: โลโก้ Cartoon ขึ้นทีละตัวอักษร (Mask Rise) แล้วทั้งหน้าเลื่อนขึ้นเผยเว็บด้านล่าง
+// หน้าโหลดเข้าสู่เว็บ: โลโก้ Cartoon (รูปเดียวกับหัวเว็บ) เด้งขึ้นมา แล้วทั้งหน้าเลื่อนขึ้นเผยเว็บด้านล่าง
 // เว็บโหลดอยู่ด้านหลังตลอด หน้านี้แค่ทับไว้ แตะเพื่อข้ามได้
 function Splash() {
   const [state, setState] = useState(() => (shouldShow() ? 'show' : 'gone'));
@@ -53,7 +52,7 @@ function Splash() {
       onClick={() => setState('leaving')}
     >
       <div className="splash-logo">
-        <MaskRise as="p" by="char" text="Cartoon" step={60} className="splash-name" />
+        <img className="splash-name" src="/images/logo-cartoon.png" alt="Cartoon" width="800" height="300" />
         <p className="splash-tag">♡ fan site</p>
       </div>
       <span className="splash-tape" />

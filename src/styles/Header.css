@@ -1,4 +1,4 @@
-/* หัวเว็บ: ชื่อเว็บ + ลายมือเล็ก ๆ ซ้าย เมนูแบบปากกาไฮไลต์ขวา
+/* หัวเว็บ: โลโก้ (public/images/logo-cartoon.png) ซ้าย เมนูแบบปากกาไฮไลต์ขวา
    ติดด้านบนจอตลอด (sticky) แถบเต็มความกว้าง เนื้อหาข้างในยังกว้างไม่เกิน 880px เท่าเดิม
    ความสูงจริงของหัวเว็บเก็บไว้ใน --header-h (App.js วัดให้) ให้ส่วนอื่นเว้นที่ไม่โดนบัง */
 .main-header {
@@ -7,7 +7,7 @@
   z-index: 50;
   width: 100%;
   margin: 0;
-  padding: 16px max(20px, calc((100% - 840px) / 2)) 6px;
+  padding: 8px max(20px, calc((100% - 840px) / 2)) 6px;
   border-bottom: 1px solid var(--line);
   background: var(--paper);
   display: flex;
@@ -17,27 +17,10 @@
   gap: 12px;
 }
 
-.site-name {
-  position: relative;
-  font-family: var(--display);
-  font-size: 28px;
-  font-weight: 800;
-  line-height: 1;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.site-name small {
-  position: absolute;
-  left: 100%;
-  top: -8px;
-  margin-left: 4px;
-  font-family: var(--hand);
-  font-weight: 500;
-  font-size: 14px;
-  color: var(--pink-deep);
-  transform: rotate(-8deg);
-  white-space: nowrap;
+.site-name img {
+  display: block;
+  width: auto;
+  height: 60px;
 }
 
 .main-nav {
@@ -73,9 +56,13 @@
 /* จอแคบ: เมนูลงไปอยู่แถวใต้ชื่อเว็บ เต็มความกว้าง ระยะบนล่างน้อยลง หัวเว็บจะไม่กินจอ */
 @media (max-width: 560px) {
   .main-header {
-    padding-top: 14px;
+    padding-top: 8px;
     padding-bottom: 2px;
-    row-gap: 6px;
+    row-gap: 2px;
+  }
+
+  .site-name img {
+    height: 52px;
   }
 
   .main-nav {

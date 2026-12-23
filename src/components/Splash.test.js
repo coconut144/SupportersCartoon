@@ -12,7 +12,7 @@ afterEach(() => jest.useRealTimers());
 test('หน้าโหลด: ขึ้นครั้งแรกที่เข้าเว็บ หายไปเอง และไม่ขึ้นซ้ำในแท็บเดิม', () => {
   const { unmount } = render(<Splash />);
   expect(splash()).toHaveAttribute('aria-hidden', 'true');
-  expect(splash()).toHaveTextContent('Cartoon');
+  expect(screen.getByAltText('Cartoon')).toHaveAttribute('src', '/images/logo-cartoon.png');
   act(() => { jest.advanceTimersByTime(1900); });
   expect(splash()).toHaveClass('is-leaving');
   act(() => { jest.advanceTimersByTime(600); });
