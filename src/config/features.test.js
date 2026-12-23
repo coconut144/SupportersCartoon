@@ -4,6 +4,7 @@ import App from '../App';
 import features from './features.json';
 
 const handler = require('../../api/hearts');
+const wishes = require('../../api/wishes');
 
 const off = !features.certificate && !features.hearts;
 
@@ -35,4 +36,22 @@ beforeEach(() => window.history.pushState({}, '', '/'));
   await handler({ method: 'POST', headers: {}, body: { token: 'a'.repeat(20), name: 'มิว', message: 'สู้ ๆ' } }, res);
   expect(res.statusCode).toBe(403);
   expect(res.body.error).toMatch(/ปิดรับ/);
+});
+
+(features.newYear ? test.skip : test)('ปิดอวยพรปีใหม่: ไม่มีในหน้าเกมและท้ายเว็บ ลิงก์ตรงพากลับหน้าเกม และ api ไม่รับการ์ด', async () => {
+  window.history.pushState({}, '', '/game');
+  const { container, unmount } = render(<App />);
+  expect(container).not.toHaveTextContent(/อวยพรปีใหม่|เครดิต/);
+  unmount();
+
+  for (const path of ['/game/newyear', '/credits']) {
+    window.history.pushState({}, '', path);
+    const view = render(<App />);
+    expect(window.location.pathname).toBe('/game');
+    view.unmount();
+  }
+
+  const res = { setHeader() {}, status(code) { this.statusCode = code; return this; }, json(body) { this.body = body; return this; } };
+  await wishes({ method: 'POST', query: {}, headers: {}, body: { token: 'a'.repeat(20), name: 'มิว', message: 'สวัสดีปีใหม่' } }, res);
+  expect(res.statusCode).toBe(403);
 });

@@ -4,6 +4,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { readBest, readHistory, summarize } from '../../game/shared';
 import { readMember } from '../../game/fanCard';
+import { readSent } from '../../game/newYear';
 import features from '../../config/features.json';
 
 const games = [
@@ -40,6 +41,14 @@ const games = [
     labels: { first: 'สร้างบัตร', again: 'ดูบัตรของฉัน' },
     // ทำบัตรแล้ว = มีข้อมูลสมาชิกเก็บไว้ในเครื่อง
     hasPlayed: () => readMember() !== null,
+  },
+  {
+    path: '/game/newyear',
+    feature: 'newYear',
+    title: 'อวยพรปีใหม่',
+    description: 'ทำการ์ดอวยพรปีใหม่ให้น้องการ์ตูน แล้วส่งขึ้นบอร์ด',
+    labels: { first: 'ทำการ์ด', again: 'ดูการ์ดของฉัน' },
+    hasPlayed: () => readSent() !== null,
   },
   {
     path: '/game/certificate',

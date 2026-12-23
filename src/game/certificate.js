@@ -122,7 +122,7 @@ export function buildCertificate(form, now = new Date()) {
 }
 
 // แบ่งข้อความเป็นคำ: ภาษาไทยไม่เว้นวรรคระหว่างคำ จึงใช้ Intl.Segmenter ถ้ามี ไม่งั้นแบ่งตามช่องว่าง
-function splitWords(text) {
+export function splitWords(text) {
   if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
     try {
       return [...new Intl.Segmenter('th', { granularity: 'word' }).segment(text)].map((part) => part.segment);

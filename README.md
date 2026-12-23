@@ -23,18 +23,20 @@ src/
                       index.css สี ฟอนต์ และคอมโพเนนต์ที่ใช้ทุกหน้า (เทปกาว, สติกเกอร์, ปุ่ม),
                       App.css, Header.css หัวเว็บ, Christmas.css ธีมคริสต์มาส
   theme/            season.js เปิดธีมคริสต์มาสตามช่วงเวลา
-  config/           features.json เปิด/ปิดหน้าเกียรติบัตรและการ์ดหัวใจ (api/hearts.js อ่านไฟล์นี้ด้วย)
+  config/           features.json เปิด/ปิดหน้าเกียรติบัตร การ์ดหัวใจ และอวยพรปีใหม่ (api อ่านไฟล์นี้ด้วย)
   api-tests/        เทสต์ของ Vercel Function ใน api/ (ต้องอยู่ใน src เทสต์ถึงจะรัน)
   pages/            แต่ละหน้าอยู่ในโฟลเดอร์ของตัวเอง (โค้ด + CSS + เทสต์ของหน้านั้น)
     home/           หน้าหลัก Home.js (hero + โปรไฟล์ศิลปิน + งานถัดไป) และปุ่มติดตาม FollowLinks.js
     event/          หน้ากิจกรรม Event.js, หน้าจัดรอบ PlanPage.js + RoundPlanner.js, วาดรูปแผน planImage.js
     work/           หน้าวิดีโอ Work.js (คลิป YouTube)
     gallery/        หน้าแกลเลอรี Gallery.js
+    credits/        หน้าเครดิต Credits.js (ลิงก์จากท้ายเว็บ)
     support/        หน้าซัพพอร์ต Support.js (OPC, TikTok และ X แฟนคลับ)
     game/           หน้ารวมเกม GameHub.js และทุกหน้าในหมวดเกม
                       NaamtokGame.js เกมน้ำตกไม่ผัก, NextGirlsGame.js เกม Stage Runner (URL และ key ยังเป็น next-girls),
                       QuizGame.js ควิซ, FanCardMaker.js บัตรแฟนคลับ 1080 × 1920, CertificateMaker.js เกียรติบัตร,
                       HeartPage.js / HeartAdmin.js การ์ดหัวใจ, WishPage.js คำอวยพร,
+                      NewYearPage.js / NewYearAdmin.js อวยพรปีใหม่ (ส่วนย่อยใน NewYearParts.js),
                       Leaderboard.js ตารางอันดับรวม (คุยกับ api/scores.js), RunHistory.js ประวัติ 5 รอบล่าสุด
   components/       ส่วนที่ใช้ร่วมกันหลายหน้า
                       Ticket.js ตั๋วกิจกรรม (หน้าหลัก + หน้ากิจกรรม), BrandIcon.js ไอคอนแบรนด์, Footer.js ท้ายเว็บ,
@@ -44,6 +46,8 @@ src/
 api/
   scores.js         Vercel Function ของตารางอันดับรวม เก็บใน Upstash Redis
   hearts.js         Vercel Function ของการ์ดหัวใจ
+  wishes.js, prize/, admin/, _lib/newYear.js   Vercel Function ของอวยพรปีใหม่ (วิธีตั้งค่าใน docs/new-year.md)
+scripts/            check-new-year.js ทดสอบอวยพรปีใหม่กับ Redis จริง
 public/images/      รูปภาพ
 ```
 

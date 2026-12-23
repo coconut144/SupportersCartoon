@@ -1,0 +1,33 @@
+.credits {
+  padding: 24px 22px;
+}
+
+.credits h2 {
+  margin: 0 0 8px;
+  font-size: 19px;
+}
+
+.credits p {
+  margin: 0 0 16px;
+}
+
+.credits ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  gap: 12px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.credits li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.credits svg {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}

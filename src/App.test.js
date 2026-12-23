@@ -4,7 +4,7 @@ import videos from './data/videos.json';
 import events from './data/events.json';
 
 // เทสต์ในไฟล์นี้ทดสอบหน้าเกียรติบัตร / Heart to Heart ตอนเปิดใช้งาน (ตอนปิดดูที่ features.test.js)
-jest.mock('./config/features.json', () => ({ certificate: true, hearts: true }));
+jest.mock('./config/features.json', () => ({ certificate: true, hearts: true, newYear: true }));
 
 beforeEach(() => {
   window.history.pushState({}, '', '/');
@@ -37,12 +37,25 @@ test('footer แสดงเครดิตกับเลขเวอร์ช�
   render(<App />);
   const footer = screen.getByRole('contentinfo');
   expect(within(footer).queryByText('ช่องทางการติดตาม')).not.toBeInTheDocument();
-  expect(within(footer).queryAllByRole('link')).toHaveLength(0);
+  expect(within(footer).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['/credits']);
 
   expect(within(footer).getByText((_, el) => el.tagName === 'P' && el.textContent === `© ${new Date().getFullYear()} · Made with ♡ by Cartoon BNK48 Fanclub`)).toBeInTheDocument();
 
   // เลขเวอร์ชันมาจาก package.json ผ่าน .env (ต้องรันด้วย npm test)
   expect(within(footer).getByText(`v${require('../package.json').version}`)).toBeInTheDocument();
+});
+
+test('หน้าเครดิตมีชื่อผู้วาดและลิงก์ของสติกเกอร์ทุกตัวที่มาจาก game-icons.net กับสัญญาอนุญาต', () => {
+  window.history.pushState({}, '', '/credits');
+  render(<App />);
+  const main = within(screen.getByRole('main'));
+  expect(main.getByRole('link', { name: 'CC BY 3.0' })).toHaveAttribute('href', 'https://creativecommons.org/licenses/by/3.0/');
+  const items = main.getAllByRole('listitem');
+  expect(items).toHaveLength(4);
+  items.forEach((item) => {
+    expect(item).toHaveTextContent(/โดย (Delapouite|Lorc|Skoll)$/);
+    expect(within(item).getByRole('link').getAttribute('href')).toMatch(/^https:\/\/game-icons\.net\/1x1\//);
+  });
 });
 
 test('ลิงก์หน้าติดตามเดิมพากลับหน้าหลัก ที่มีปุ่มติดตามใน Hero', () => {

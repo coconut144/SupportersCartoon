@@ -46,7 +46,7 @@ export function HeartNote({ heart }) {
 }
 
 // ปุ่มเลือกได้อันเดียวต่อหมวด (สี สติกเกอร์ ลาย ลายมือ)
-function Picker({ label, options, value, onChange, className = '' }) {
+export function Picker({ label, options, value, onChange, className = '' }) {
   return (
     <div className="heart-picker" role="radiogroup" aria-label={label}>
       <span className="heart-picker-label">{label}</span>

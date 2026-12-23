@@ -1,0 +1,665 @@
+/* การ์ดอวยพรปีใหม่: สีคงที่ทั้งช่วงธีมคริสต์มาสและหลังปีใหม่ */
+.ny-page {
+  --pink: #ff7c82;
+  --pink-soft: #ffe3e5;
+  --pink-deep: #b3263f;
+  --tape-pink: rgba(255, 124, 130, 0.5);
+}
+
+.ny-page.game {
+  max-width: 1040px;
+  gap: 24px;
+}
+
+.ny-page .game-btn,
+.ny-page .look-choice {
+  justify-content: center;
+}
+
+.ny-page button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.heart-kicker.ny-kicker {
+  margin-bottom: 6px;
+  font-size: clamp(19px, 5.4vw, 28px);
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+}
+
+.ny-page .empty-box {
+  background: var(--card);
+}
+
+.ny-studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.ny-form {
+  padding: 28px 20px 20px;
+}
+
+.ny-form h2 {
+  margin: 0 0 14px;
+  font-size: 21px;
+  line-height: 1.35;
+}
+
+.ny-hint {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.ny-error {
+  margin: 0 0 12px;
+  font-weight: 600;
+  color: var(--pink-deep);
+}
+
+.ny-message-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.ny-photo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.ny-photo .heart-picker-label {
+  width: 100%;
+  margin: 0;
+}
+
+.ny-photo img {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+/* ช่องเลือกไฟล์จริงโปร่งใสทับทั้งปุ่ม ใช้คีย์บอร์ดและแตะได้ตามปกติ */
+.ny-photo-pick {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px dashed var(--ink);
+  border-radius: 8px;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.ny-photo-pick input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ny-photo-pick:focus-within {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.look-choice.ny-sticker-choice {
+  min-width: 44px;
+  padding: 0 8px;
+}
+
+.ny-send {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.ny-sent {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.ny-sent h2,
+.ny-sent p {
+  margin: 0;
+}
+
+.ny-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.ny-preview .ny-note {
+  width: min(320px, 100%);
+  margin: 14px 0 8px;
+}
+
+/* ================== โน้ต ==================
+   สีมาจาก style ของแต่ละใบ รูปที่บันทึกวาดแบบเดียวกันใน drawCard (src/game/newYear.js) แก้ที่หนึ่งให้แก้อีกที่ด้วย */
+
+.ny-note {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 210px;
+  padding: 34px 22px 20px;
+  border-radius: 6px;
+  background: var(--paper-bg);
+  box-shadow: 0 1px 2px rgba(31, 43, 91, 0.1), 0 8px 16px rgba(31, 43, 91, 0.13);
+  color: #1f2b5b;
+  font-family: var(--hand);
+  font-weight: 500;
+  text-align: left;
+  overflow-wrap: anywhere;
+  transform: rotate(var(--tilt));
+}
+
+/* กรอบเส้นบางด้านใน และเกล็ดหิมะสีขาวบนเนื้อกระดาษ */
+.ny-note-deco {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.ny-note-deco::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 1.5px solid var(--paper-line);
+  border-radius: 4px;
+}
+
+.ny-note-deco svg {
+  position: absolute;
+  top: -28px;
+  right: -58px;
+  width: 154px;
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.6);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ny-note-deco svg + svg {
+  top: auto;
+  right: auto;
+  bottom: 50px;
+  left: -22px;
+  width: 88px;
+}
+
+.ny-pin {
+  position: absolute;
+  top: -24px;
+  left: calc(50% - 18px);
+  width: 36px;
+  height: 36px;
+}
+
+.ny-note > p,
+.ny-note > img,
+.ny-note-foot {
+  position: relative;
+}
+
+.ny-note-title {
+  margin: 0 0 12px;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--paper-deep);
+}
+
+.ny-note-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  margin-bottom: 12px;
+  border: 6px solid #fff;
+  box-shadow: 0 2px 6px rgba(31, 43, 91, 0.18);
+  object-fit: cover;
+}
+
+.ny-note-message {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin: 0 0 14px;
+  font-size: 16px;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
+.ny-text-0 .ny-note-message {
+  font-size: 18px;
+}
+
+.ny-text-2 .ny-note-message {
+  font-size: 15px;
+}
+
+.ny-note-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.ny-note-foot strong {
+  flex: 1;
+  align-self: stretch;
+  padding-top: 10px;
+  border-top: 1.5px dashed var(--paper-line);
+  font-weight: 600;
+}
+
+.ny-note .is-empty {
+  opacity: 0.65;
+}
+
+.ny-sticker {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  vertical-align: middle;
+}
+
+/* ตราวงกลมสีขาวรองสติกเกอร์ */
+.ny-note-seal {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  border: 1.5px solid var(--paper-line);
+  border-radius: 50%;
+  background: #fffdf9;
+  transform: rotate(8deg);
+}
+
+.ny-note-seal .ny-sticker {
+  width: 31px;
+  height: 31px;
+}
+
+.ny-board .ny-note-deco svg {
+  top: -24px;
+  right: -40px;
+  width: 106px;
+}
+
+.ny-board .ny-note-deco svg + svg {
+  bottom: 44px;
+  left: -22px;
+  width: 60px;
+}
+
+/* ใบใหญ่: ตัวอย่างข้างฟอร์มและการ์ดของตัวเอง */
+.ny-preview .ny-note {
+  min-height: 275px;
+  padding: 38px 27px 24px;
+}
+
+.ny-preview .ny-text-0 .ny-note-message { font-size: 23px; }
+.ny-preview .ny-text-1 .ny-note-message { font-size: 20px; }
+.ny-preview .ny-text-2 .ny-note-message { font-size: 17px; }
+.ny-preview .ny-note-foot { font-size: 18px; }
+
+.ny-preview .ny-note-seal {
+  width: 58px;
+  height: 58px;
+}
+
+.ny-preview .ny-note-seal .ny-sticker {
+  width: 36px;
+  height: 36px;
+}
+
+.ny-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 38px 22px;
+  align-items: start;
+  margin: 0 0 24px;
+  padding: 16px 0 0;
+  list-style: none;
+}
+
+/* ================== ป๊อปอัป ================== */
+
+.ny-dialog {
+  width: min(430px, calc(100vw - 32px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 20px 60px rgba(31, 43, 91, 0.4);
+}
+
+.ny-dialog::backdrop {
+  background: rgba(31, 43, 91, 0.65);
+}
+
+.ny-dialog-body {
+  display: grid;
+  gap: 12px;
+  padding: 22px 22px 24px;
+  text-align: center;
+}
+
+.ny-dialog h2 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.3;
+  outline: 0;
+}
+
+.ny-dialog p {
+  margin: 0;
+}
+
+.ny-dialog-card {
+  justify-self: center;
+  width: min(300px, 100%, 45dvh);
+  aspect-ratio: 4 / 5;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.ny-dialog-card img {
+  display: block;
+  width: 100%;
+  animation: ny-pop 0.5s cubic-bezier(0.2, 1.4, 0.5, 1);
+}
+
+.ny-dialog-actions {
+  display: grid;
+  gap: 10px;
+}
+
+@keyframes ny-pop {
+  from { transform: translateY(30px) scale(0.85); opacity: 0; }
+}
+
+.ny-prize-top {
+  position: relative;
+  padding: 22px 0 24px;
+  overflow: hidden;
+  background: #ffc9cd;
+}
+
+.ny-calendar {
+  position: relative;
+  width: 180px;
+  margin: auto;
+  padding: 15px 12px 9px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 12px 0 -4px #d9707c, 0 18px 20px rgba(31, 43, 91, 0.2);
+}
+
+.ny-calendar::before {
+  content: "";
+  position: absolute;
+  inset: -7px 16px auto;
+  height: 15px;
+  background: repeating-linear-gradient(90deg, var(--ink) 0 4px, transparent 4px 16px);
+}
+
+.ny-calendar p {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 6px;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 17px;
+  color: var(--pink-deep);
+}
+
+.ny-calendar div {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font: 600 11px/16px var(--display);
+}
+
+.ny-calendar .is-weekday {
+  color: var(--muted);
+}
+
+.ny-calendar .is-first {
+  width: 16px;
+  justify-self: center;
+  border-radius: 50%;
+  background: var(--pink);
+}
+
+.ny-confetti span {
+  position: absolute;
+  top: -16px;
+  width: 9px;
+  height: 15px;
+  animation: ny-fall 2.6s linear 2 both;
+}
+
+@keyframes ny-fall {
+  to { transform: translateY(330px) rotate(560deg); }
+}
+
+.ny-prize-text {
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.ny-prize-text strong {
+  display: block;
+  font-family: var(--display);
+  font-size: 20px;
+  color: var(--pink-deep);
+}
+
+.ny-contact {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px 16px;
+  border-radius: 12px;
+  background: #fff3cf;
+  text-align: left;
+}
+
+.ny-contact h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.ny-contact .cert-field,
+.ny-contact .ny-error {
+  margin: 0;
+}
+
+/* ================== หน้าแอดมิน ================== */
+
+.ny-admin-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 24px;
+}
+
+.ny-admin-stats .sheet,
+.ny-admin-list {
+  padding: 24px 20px 20px;
+}
+
+.ny-admin-stats h2,
+.ny-admin-list h2 {
+  margin: 0 0 8px;
+  font-size: 19px;
+}
+
+.ny-admin-stats p {
+  margin: 0 0 10px;
+}
+
+.ny-admin-big {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 30px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.ny-admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ny-admin-list ol {
+  margin: 14px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ny-admin-list li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 6px 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.ny-admin-list li.is-hidden .ny-admin-text {
+  opacity: 0.55;
+}
+
+.ny-admin-seq {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 20px;
+}
+
+.ny-admin-text p {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.ny-admin-list .ny-admin-actions {
+  grid-column: 2;
+}
+
+.ny-admin-photo {
+  display: block;
+  width: min(220px, 100%);
+  min-height: 60px;
+  margin: 8px 0;
+  border-radius: 8px;
+}
+
+@media (min-width: 760px) {
+  .ny-studio {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 34px;
+  }
+
+  .ny-preview {
+    position: sticky;
+    top: calc(var(--header-h, 0px) + 16px);
+  }
+}
+
+/* มือถือ: บอร์ด 2 แถว */
+@media (max-width: 480px) {
+  .ny-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 30px 12px;
+  }
+
+  .ny-board .ny-note {
+    min-height: 190px;
+    padding: 28px 15px 15px;
+  }
+
+  .ny-board .ny-note-deco::after {
+    inset: 6px;
+  }
+
+  .ny-board .ny-note-title {
+    margin-bottom: 8px;
+    font-size: 11px;
+  }
+
+  .ny-board .ny-text-0 .ny-note-message {
+    font-size: 16px;
+  }
+
+  .ny-board .ny-text-1 .ny-note-message {
+    font-size: 15px;
+  }
+
+  .ny-board .ny-text-2 .ny-note-message {
+    font-size: 14px;
+  }
+
+  .ny-board .ny-note-foot {
+    gap: 6px;
+    min-height: 40px;
+    font-size: 14px;
+  }
+
+  .ny-board .ny-note-seal {
+    width: 40px;
+    height: 40px;
+  }
+
+  .ny-board .ny-note-seal .ny-sticker {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-confetti {
+    display: none;
+  }
+
+  .ny-dialog-card img {
+    animation: none;
+  }
+}

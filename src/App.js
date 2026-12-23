@@ -16,6 +16,9 @@ import CertificateMaker from './pages/game/CertificateMaker';
 import HeartPage from './pages/game/HeartPage';
 import HeartAdmin from './pages/game/HeartAdmin';
 import WishPage from './pages/game/WishPage';
+import NewYearPage from './pages/game/NewYearPage';
+import NewYearAdmin from './pages/game/NewYearAdmin';
+import Credits from './pages/credits/Credits';
 import Footer from './components/Footer';
 import Splash from './components/Splash';
 import features from './config/features.json';
@@ -89,7 +92,10 @@ function App() {
             <Route path="/game/quiz" element={<QuizGame />} />
             <Route path="/game/card" element={<FanCardMaker />} />
             <Route path="/game/certificate" element={ifOn('certificate', <CertificateMaker />)} />
+            <Route path="/game/newyear" element={ifOn('newYear', <NewYearPage />)} />
+            <Route path="/game/newyear/admin" element={<NewYearAdmin />} />
             <Route path="/wish" element={<WishPage />} />
+            <Route path="/credits" element={ifOn('newYear', <Credits />)} />
             <Route path="/heart" element={ifOn('hearts', <HeartPage />)} />
             <Route path="/heart/admin" element={<HeartAdmin />} />
             {/* หน้าเดิมที่ถูกรวมเข้าหน้าหลักและ footer แล้ว เก็บไว้ไม่ให้ลิงก์เก่าเสีย */}

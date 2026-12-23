@@ -1,0 +1,329 @@
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  COLORS, STICKERS, STICKER_COLOR, ANONYMOUS_NAME, OPC_NAME_MAX, PIN_PATH, FLAKE_PATH, CARD_TITLE, FILE_NAME,
+  tiltOf, textStep, pinColorOf, paintCard, canvasToJpeg, canDownload, sendContact,
+} from '../../game/newYear';
+import { downloadBlob } from './HeartPage';
+
+// ================== โน้ต ==================
+
+// ไม่มี label = ตกแต่งเฉย ๆ (ปุ่มเลือกมีชื่ออ่านให้อยู่แล้ว)
+export function StickerIcon({ index, label }) {
+  const { path } = STICKERS[index];
+  if (!path) return null;
+  return (
+    <svg className="ny-sticker" viewBox="0 0 512 512" {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}>
+      <path fill={STICKER_COLOR} d={path} />
+    </svg>
+  );
+}
+
+// การ์ด 1 ใบบนบอร์ด (ใช้เป็นตัวอย่างในฟอร์มด้วย) ข้อความของผู้ใช้แสดงเป็นข้อความล้วนเสมอ
+export function NoteCard({ card, placeholder = false }) {
+  const color = COLORS[card.color];
+  const name = card.name.trim();
+  return (
+    <article
+      className={`ny-note ny-text-${textStep(card.message)}`}
+      style={{ '--paper-bg': color.bg, '--paper-line': color.line, '--paper-deep': color.deep, '--tilt': `${tiltOf(card.id)}deg` }}
+    >
+      <span className="ny-note-deco" aria-hidden="true">
+        <svg viewBox="-22 -22 44 44"><path d={FLAKE_PATH} /></svg>
+        <svg viewBox="-22 -22 44 44"><path d={FLAKE_PATH} /></svg>
+      </span>
+      <svg className="ny-pin" viewBox="0 0 512 512" aria-hidden="true"><path fill={pinColorOf(card.id)} d={PIN_PATH} /></svg>
+      <p className="ny-note-title">{CARD_TITLE}</p>
+      {card.photo && <img className="ny-note-photo" src={card.photo} alt={`รูปจาก ${name || ANONYMOUS_NAME}`} loading="lazy" />}
+      <p className={`ny-note-message${card.message.trim() ? '' : ' is-empty'}`}>
+        {card.message.trim() || 'คำอวยพรของคุณจะอยู่ตรงนี้'}
+      </p>
+      <div className="ny-note-foot">
+        <strong className={name || !placeholder ? '' : 'is-empty'}>{name || (placeholder ? 'ชื่อของคุณ' : ANONYMOUS_NAME)}</strong>
+        {card.sticker > 0 && (
+          <span className="ny-note-seal"><StickerIcon index={card.sticker} label={STICKERS[card.sticker].label} /></span>
+        )}
+      </div>
+    </article>
+  );
+}
+
+// ================== ป๊อปอัป ==================
+
+export function Dialog({ labelledBy, onClose, className = '', children }) {
+  const ref = useRef(null);
+
+  useLayoutEffect(() => {
+    const dialog = ref.current;
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+    // โฟกัสที่หัวข้อก่อน มือถือจะได้ไม่เด้งแป้นพิมพ์มาบังข้อความ
+    const heading = dialog.querySelector('h2');
+    if (heading) heading.focus();
+    return () => { if (typeof dialog.close === 'function') dialog.close(); };
+  }, []);
+
+  return (
+    <dialog
+      ref={ref}
+      className={`ny-dialog ${className}`}
+      aria-labelledby={labelledBy}
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
+      onClose={() => { if (ref.current && !ref.current.open) onClose(); }}
+    >
+      {children}
+    </dialog>
+  );
+}
+
+// ================== บันทึกการ์ดเป็นรูป ==================
+
+const HOLD_TO_SAVE = 'กดค้างที่รูป (มือถือ) หรือคลิกขวา (คอม) แล้วเลือกบันทึกรูปภาพ';
+const CANNOT_DRAW = 'เครื่องนี้วาดการ์ดเป็นรูปไม่ได้ ลองเปิดด้วยเบราว์เซอร์อื่น';
+
+// คืน { ok, note } หรือ { image } เมื่อต้องให้ผู้ใช้กดค้างบันทึกเอง
+async function saveCard(card) {
+  const canvas = await paintCard(card);
+  if (!canvas) return { note: CANNOT_DRAW };
+  if (!canDownload()) return { image: canvas.toDataURL('image/jpeg', 0.92) };
+  const blob = await canvasToJpeg(canvas);
+  if (!blob) return { note: CANNOT_DRAW };
+  downloadBlob(blob, FILE_NAME);
+  return { note: 'บันทึกการ์ดแล้ว ดูได้ในไฟล์ดาวน์โหลด' };
+}
+
+export function SaveButton({ card, disabled = false }) {
+  const [note, setNote] = useState('');
+  const [image, setImage] = useState('');
+  const handleSave = async () => {
+    const result = await saveCard(card);
+    setNote(result.note || '');
+    if (result.image) setImage(result.image);
+  };
+  return (
+    <>
+      <button type="button" className="game-btn game-btn-secondary" onClick={handleSave} disabled={disabled}>บันทึกการ์ดเป็นรูป</button>
+      <p className="ny-hint" role="status">{note || 'บันทึกเก็บไว้ได้ ไม่ต้องส่งขึ้นบอร์ดก็ได้'}</p>
+      {image && (
+        <Dialog labelledBy="ny-save-title" onClose={() => setImage('')}>
+          <div className="ny-dialog-body">
+            <h2 id="ny-save-title" tabIndex={-1}>บันทึกการ์ด</h2>
+            <p>{HOLD_TO_SAVE}</p>
+            <img className="ny-dialog-card" src={image} alt="การ์ดอวยพรของคุณ" />
+            <button type="button" className="game-btn game-btn-secondary" onClick={() => setImage('')}>ปิด</button>
+          </div>
+        </Dialog>
+      )}
+    </>
+  );
+}
+
+const canShareFiles = () => {
+  try {
+    return typeof navigator.canShare === 'function'
+      && navigator.canShare({ files: [new File([''], FILE_NAME, { type: 'image/jpeg' })] });
+  } catch (e) {
+    return false;
+  }
+};
+
+// หลังส่ง: การ์ดของตัวเองพร้อมปุ่มบันทึก
+export function ThanksDialog({ card, onClose }) {
+  const [image, setImage] = useState('');
+  const [canDraw, setCanDraw] = useState(true);
+  const [note, setNote] = useState('');
+
+  useEffect(() => {
+    let alive = true;
+    paintCard(card).then((canvas) => {
+      if (!alive) return;
+      if (canvas) setImage(canvas.toDataURL('image/jpeg', 0.92));
+      else setCanDraw(false);
+    });
+    return () => { alive = false; };
+  }, [card]);
+
+  const handleSave = async () => {
+    const result = await saveCard(card);
+    setNote(result.note || HOLD_TO_SAVE);
+  };
+
+  const handleShare = async () => {
+    const canvas = await paintCard(card);
+    const blob = canvas && await canvasToJpeg(canvas);
+    if (!blob) return;
+    try {
+      await navigator.share({ files: [new File([blob], FILE_NAME, { type: 'image/jpeg' })], text: 'สวัสดีปีใหม่นะน้องการ์ตูน ♡ #StandByToon' });
+    } catch (e) {
+      // ผู้ใช้กดยกเลิกการแชร์
+    }
+  };
+
+  return (
+    <Dialog labelledBy="ny-thanks-title" onClose={onClose}>
+      <div className="ny-dialog-body">
+        <h2 id="ny-thanks-title" tabIndex={-1}>{card.anonymous ? 'ขอบคุณนะ' : 'ส่งการ์ดแล้ว ขอบคุณนะ'}</h2>
+        <p>นี่คือการ์ดของคุณ บันทึกเก็บไว้หรือแชร์ต่อได้เลย</p>
+        {canDraw
+          ? <div className="ny-dialog-card">{image && <img src={image} alt={`การ์ดของคุณ: ${card.message}`} />}</div>
+          : <NoteCard card={card} />}
+        {note && <p className="ny-hint" role="status">{note}</p>}
+        <div className="ny-dialog-actions">
+          {canDraw && <button type="button" className="game-btn" onClick={handleSave}>บันทึกการ์ดเป็นรูป</button>}
+          {canDraw && canShareFiles() && <button type="button" className="game-btn game-btn-secondary" onClick={handleShare}>แชร์</button>}
+          <button type="button" className="game-btn game-btn-secondary" onClick={onClose}>ปิด</button>
+        </div>
+      </div>
+    </Dialog>
+  );
+}
+
+// ================== ป๊อปอัปพิเศษ (ข้อมูลทั้งหมดมาจาก server) ==================
+
+const WEEKDAYS = [...'อจอพพศส'];
+const CONFETTI = ['#b3263f', '#ffffff', '#ffe08a', '#7fae93', '#8fb2e3'];
+
+// ปฏิทินเดือนมกราคม 2027 (วันที่ 1 เป็นวันศุกร์)
+function Calendar() {
+  return (
+    <div className="ny-calendar" aria-hidden="true">
+      <p><span>มกราคม</span><span>2027</span></p>
+      <div>
+        {WEEKDAYS.map((day, i) => <span key={`w${i}`} className="is-weekday">{day}</span>)}
+        {Array.from({ length: 5 }, (_, i) => <span key={`b${i}`} />)}
+        {Array.from({ length: 31 }, (_, i) => <span key={i} className={i === 0 ? 'is-first' : undefined}>{i + 1}</span>)}
+      </div>
+    </div>
+  );
+}
+
+function ContactForm({ sent, onSaved }) {
+  const [name, setName] = useState(sent.opcName || '');
+  const [editing, setEditing] = useState(!sent.opcName);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    if (!editing) { setEditing(true); return; }
+    if (!name.trim()) { setError('ใส่ชื่อ OPC ก่อนนะ'); return; }
+    setBusy(true);
+    setError('');
+    try {
+      const result = await sendContact(sent.claimToken, name.trim());
+      setName(result.opcName);
+      setEditing(false);
+      onSaved(result.opcName);
+    } catch (e) {
+      setError(e.message === 'offline' ? 'ส่งไม่ถึง ลองกดส่งอีกครั้ง' : e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (sent.given) return <p className="ny-contact">แอดมินบันทึกว่ามอบเรียบร้อยแล้ว ถ้ายังไม่ได้รับ ทักแอดมินใน OPC ได้เลย</p>;
+  return (
+    <form className="ny-contact" onSubmit={handleSubmit} noValidate>
+      <h3>ติดต่อรับรางวัลทาง OPC</h3>
+      <p>ใส่ชื่อที่คุณใช้ใน OPC แล้วทักแอดมินใน OPC เพื่อรับรางวัล</p>
+      {editing ? (
+        <div className="cert-field">
+          <label htmlFor="ny-opc">ชื่อ OPC</label>
+          <input
+            id="ny-opc"
+            type="text"
+            value={name}
+            maxLength={OPC_NAME_MAX}
+            autoComplete="off"
+            onChange={(event) => { setName(event.target.value); setError(''); }}
+          />
+        </div>
+      ) : (
+        <p role="status">ส่งให้แอดมินแล้ว ชื่อ OPC: <strong>{name}</strong></p>
+      )}
+      <p className="ny-hint">แอดมินเห็นคนเดียว ไม่ขึ้นบอร์ด ใช้ติดต่อเรื่องรางวัลเท่านั้น</p>
+      {error && <p className="ny-error" role="alert">{error}</p>}
+      <button type="submit" className={`game-btn${editing ? '' : ' game-btn-secondary'}`} disabled={busy}>
+        {editing ? (busy ? 'กำลังส่ง…' : 'ส่งให้แอดมิน') : 'แก้ไข'}
+      </button>
+    </form>
+  );
+}
+
+export function PrizeDialog({ sent, onClose, onSaved }) {
+  return (
+    <Dialog labelledBy="ny-prize-title" className="ny-prize" onClose={onClose}>
+      <div className="ny-prize-top">
+        <div className="ny-confetti" aria-hidden="true">
+          {Array.from({ length: 22 }, (_, i) => (
+            <span key={i} style={{ left: `${(i * 37) % 100}%`, background: CONFETTI[i % 5], animationDelay: `${((i * 13) % 20) / 10}s` }} />
+          ))}
+        </div>
+        <Calendar />
+      </div>
+      <div className="ny-dialog-body">
+        <h2 id="ny-prize-title" tabIndex={-1}>ยินดีด้วย!</h2>
+        <p className="ny-prize-text">คุณคือผู้โชคดีได้รับ <strong>{sent.prize}</strong></p>
+        <ContactForm sent={sent} onSaved={onSaved} />
+        <p className="ny-hint">แคปหน้าจอนี้เก็บไว้ด้วยนะ</p>
+        <button type="button" className="game-btn game-btn-secondary" onClick={onClose}>ปิด</button>
+      </div>
+    </Dialog>
+  );
+}
+
+// ================== Cloudflare Turnstile ==================
+
+const SITE_KEY = process.env.REACT_APP_TURNSTILE_SITE_KEY || '';
+const SCRIPT_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+let scriptPromise = null;
+
+function loadTurnstile() {
+  if (!scriptPromise) {
+    scriptPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = SCRIPT_URL;
+      script.async = true;
+      script.onload = () => resolve(window.turnstile);
+      script.onerror = () => { scriptPromise = null; reject(new Error('turnstile')); };
+      document.head.appendChild(script);
+    });
+  }
+  return scriptPromise;
+}
+
+// คืน { box, needed, take } — take() ให้คำตอบที่ใช้ได้ครั้งเดียว แล้วขอใหม่เตรียมไว้
+export function useTurnstile() {
+  const box = useRef(null);
+  const widget = useRef(null);
+  const answer = useRef('');
+
+  useEffect(() => {
+    if (!SITE_KEY || !box.current) return undefined;
+    let alive = true;
+    loadTurnstile().then((turnstile) => {
+      if (!alive || !box.current) return;
+      widget.current = turnstile.render(box.current, {
+        sitekey: SITE_KEY,
+        appearance: 'interaction-only',
+        callback: (value) => { answer.current = value; },
+        'expired-callback': () => { answer.current = ''; },
+      });
+    }).catch(() => {});
+    return () => {
+      alive = false;
+      if (widget.current && window.turnstile) window.turnstile.remove(widget.current);
+      widget.current = null;
+    };
+  }, []);
+
+  return {
+    box,
+    needed: Boolean(SITE_KEY),
+    take: () => {
+      const value = answer.current;
+      answer.current = '';
+      if (value && widget.current && window.turnstile) window.turnstile.reset(widget.current);
+      return value;
+    },
+  };
+}
