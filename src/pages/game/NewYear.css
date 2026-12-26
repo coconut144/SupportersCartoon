@@ -28,6 +28,11 @@
   letter-spacing: 0.12em;
 }
 
+/* หัวข้อใต้ HAPPY NEW YEAR 2027 เล็กกว่าหัวข้อหน้าอื่น ให้บรรทัดภาษาอังกฤษเด่นกว่า */
+.ny-page .heart-hero .page-title {
+  font-size: clamp(20px, 4.8vw, 26px);
+}
+
 .ny-page .empty-box {
   background: var(--card);
 }
@@ -154,18 +159,20 @@
 
 .ny-preview .ny-note {
   width: min(320px, 100%);
-  margin: 14px 0 8px;
+  margin: 26px 0 8px;
 }
 
 /* ================== โน้ต ==================
+   กระดาษเขียนจดหมาย: หัว "Happy New Year" แสตมป์ปีมุมขวาบน ข้อความอยู่บนเส้นบรรทัด เซ็นชื่อชิดขวา
    สีมาจาก style ของแต่ละใบ รูปที่บันทึกวาดแบบเดียวกันใน drawCard (src/game/newYear.js) แก้ที่หนึ่งให้แก้อีกที่ด้วย */
 
 .ny-note {
+  --rule: color-mix(in srgb, var(--paper-line) 55%, transparent);
   position: relative;
   display: flex;
   flex-direction: column;
   min-height: 210px;
-  padding: 34px 22px 20px;
+  padding: 30px 22px 18px;
   border-radius: 6px;
   background: var(--paper-bg);
   box-shadow: 0 1px 2px rgba(31, 43, 91, 0.1), 0 8px 16px rgba(31, 43, 91, 0.13);
@@ -177,43 +184,6 @@
   transform: rotate(var(--tilt));
 }
 
-/* กรอบเส้นบางด้านใน และเกล็ดหิมะสีขาวบนเนื้อกระดาษ */
-.ny-note-deco {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: inherit;
-  pointer-events: none;
-}
-
-.ny-note-deco::after {
-  content: "";
-  position: absolute;
-  inset: 9px;
-  border: 1.5px solid var(--paper-line);
-  border-radius: 4px;
-}
-
-.ny-note-deco svg {
-  position: absolute;
-  top: -28px;
-  right: -58px;
-  width: 154px;
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.6);
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.ny-note-deco svg + svg {
-  top: auto;
-  right: auto;
-  bottom: 50px;
-  left: -22px;
-  width: 88px;
-}
-
 .ny-pin {
   position: absolute;
   top: -24px;
@@ -222,19 +192,51 @@
   height: 36px;
 }
 
+/* แสตมป์มุมขวาบน: ขอบหยักรอยปรุแบบแสตมป์จดหมาย ข้างในเป็นรูปน้องตอนเด็ก (ใส่ใน NoteCard)
+   รอยปรุ = mask วงกลมเรียงตามขอบ ส่วนในกรอบ content ทึบทั้งหมด รูปที่บันทึกวาดแบบเดียวกันใน drawStamp */
+.ny-note-stamp {
+  --hole: 3px;
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  right: 12px;
+  box-sizing: border-box;
+  width: 46px;
+  height: 55px;
+  padding: 5px;
+  background: #fffdf9;
+  --perforate: linear-gradient(#000 0 0) content-box,
+    radial-gradient(circle var(--hole), #0000 96%, #000) calc(var(--hole) * -1.5) calc(var(--hole) * -1.5) / calc(var(--hole) * 3) calc(var(--hole) * 3) round;
+  -webkit-mask: var(--perforate);
+  mask: var(--perforate);
+  transform: rotate(6deg);
+}
+
+.ny-note-stamp-photo {
+  display: block;
+  height: 100%;
+  /* รูปพื้นโปร่งใส วางทั้งตัวชิดล่างบนพื้นสีกระดาษ */
+  background-color: var(--paper-bg);
+  background-position: center bottom;
+  background-size: auto 94%;
+  background-repeat: no-repeat;
+  box-shadow: inset 0 0 0 1px var(--paper-line);
+}
+
 .ny-note > p,
 .ny-note > img,
 .ny-note-foot {
   position: relative;
 }
 
+/* เว้นขวาพอให้พ้นแสตมป์ (แสตมป์ล้ำเข้ามาในเนื้อการ์ดราว 38px) การ์ดบนบอร์ดที่แคบสุดยังได้บรรทัดเดียว */
 .ny-note-title {
-  margin: 0 0 12px;
+  margin: 0 44px 12px 0;
   font-family: var(--display);
   font-weight: 600;
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.3;
-  text-align: center;
+  letter-spacing: 0.02em;
   color: var(--paper-deep);
 }
 
@@ -248,44 +250,50 @@
   object-fit: cover;
 }
 
+/* เส้นบรรทัดห่างเท่าระยะบรรทัด (1.7em) ตัวหนังสือจึงนั่งบนเส้นพอดีทุกขนาด และสระล่างไม่ทับเส้น
+   ปล่อยให้ยืดเต็มที่ว่าง เส้นจะต่อลงไปถึงชื่อเหมือนกระดาษจดหมาย */
 .ny-note-message {
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  margin: 0 0 14px;
-  font-size: 16px;
-  line-height: 1.55;
+  margin: 0 0 6px;
+  min-height: 3.4em;
+  font-size: 14px;
+  line-height: 1.7;
   white-space: pre-line;
+  background-image: repeating-linear-gradient(transparent 0 calc(1.7em - 1.5px), var(--rule) calc(1.7em - 1.5px) 1.7em);
 }
 
 .ny-text-0 .ny-note-message {
-  font-size: 18px;
+  font-size: 15px;
 }
 
 .ny-text-2 .ny-note-message {
-  font-size: 15px;
+  font-size: 13px;
 }
 
 .ny-note-foot {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 50px;
-  font-size: 16px;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 15px;
   line-height: 1.4;
 }
 
 .ny-note-foot strong {
   flex: 1;
-  align-self: stretch;
-  padding-top: 10px;
-  border-top: 1.5px dashed var(--paper-line);
   font-weight: 600;
+  text-align: right;
+  /* ชื่อยาวขึ้นบรรทัดใหม่ทั้งคำ ไม่ตัดกลางคำ (ตัดกลางคำเฉพาะคำที่ยาวเกินบรรทัด) */
+  overflow-wrap: break-word;
 }
 
-.ny-note .is-empty {
-  opacity: 0.65;
+/* คำว่า "From" หน้าชื่อ ตัวเล็กสีหัวการ์ด ฟอนต์เดียวกับ Happy New Year */
+.ny-note-from {
+  margin-right: 6px;
+  font-family: var(--display);
+  font-size: 0.72em;
+  font-weight: 600;
+  color: var(--paper-deep);
 }
 
 .ny-sticker {
@@ -295,47 +303,39 @@
   vertical-align: middle;
 }
 
-/* ตราวงกลมสีขาวรองสติกเกอร์ */
+/* สติกเกอร์มุมซ้ายล่าง ชื่ออยู่ขวา */
 .ny-note-seal {
   flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 50px;
-  height: 50px;
-  border: 1.5px solid var(--paper-line);
-  border-radius: 50%;
-  background: #fffdf9;
-  transform: rotate(8deg);
+  width: 40px;
+  height: 40px;
+  transform: rotate(-8deg);
 }
 
+/* สติกเกอร์ติดบนกระดาษตรง ๆ ไม่มีกรอบหรือพื้นรอง */
 .ny-note-seal .ny-sticker {
-  width: 31px;
-  height: 31px;
-}
-
-.ny-board .ny-note-deco svg {
-  top: -24px;
-  right: -40px;
-  width: 106px;
-}
-
-.ny-board .ny-note-deco svg + svg {
-  bottom: 44px;
-  left: -22px;
-  width: 60px;
+  width: 38px;
+  height: 38px;
 }
 
 /* ใบใหญ่: ตัวอย่างข้างฟอร์มและการ์ดของตัวเอง */
 .ny-preview .ny-note {
   min-height: 275px;
-  padding: 38px 27px 24px;
+  padding: 34px 27px 22px;
 }
 
 .ny-preview .ny-text-0 .ny-note-message { font-size: 23px; }
 .ny-preview .ny-text-1 .ny-note-message { font-size: 20px; }
 .ny-preview .ny-text-2 .ny-note-message { font-size: 17px; }
-.ny-preview .ny-note-foot { font-size: 18px; }
+.ny-preview .ny-note-foot { gap: 10px; min-height: 58px; font-size: 18px; }
+.ny-preview .ny-note-title { font-size: 17px; margin-right: 50px; }
+
+.ny-preview .ny-note-stamp {
+  width: 54px;
+  height: 65px;
+}
 
 .ny-preview .ny-note-seal {
   width: 58px;
@@ -343,8 +343,8 @@
 }
 
 .ny-preview .ny-note-seal .ny-sticker {
-  width: 36px;
-  height: 36px;
+  width: 50px;
+  height: 50px;
 }
 
 .ny-board {
@@ -355,6 +355,157 @@
   margin: 0 0 24px;
   padding: 16px 0 0;
   list-style: none;
+}
+
+/* ================== แอนิเมชันใส่ซอง ==================
+   เล่นครั้งเดียวหลังส่งสำเร็จ (NewYearParts.js MailAnimation) ทุกชิ้นใช้เวลาเท่ากัน 2.8s แบ่งช่วงด้วย % เดียวกัน
+   0–50% การ์ดเลื่อนลงซอง · 50–64% ฝาพับปิด · 64–76% ตราหัวใจ · 80–100% ซองลอยออก */
+
+.ny-mail {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: rgba(31, 43, 91, 0.38);
+  animation: ny-mail-fade 2.8s ease forwards;
+  cursor: pointer;
+}
+
+.ny-mail-stage {
+  position: relative;
+  width: 320px;
+  height: 460px;
+  perspective: 900px;
+  animation: ny-mail-away 2.8s cubic-bezier(0.45, 0, 0.2, 1) forwards;
+}
+
+.ny-env-back,
+.ny-env-front,
+.ny-env-flap {
+  position: absolute;
+  left: 0;
+  width: 320px;
+}
+
+.ny-env-back {
+  top: 260px;
+  height: 200px;
+  border-radius: 6px;
+  background: #ecc9bb;
+  z-index: 1;
+}
+
+.ny-mail-card {
+  position: absolute;
+  top: 40px;
+  left: 25px;
+  width: 270px;
+  z-index: 3;
+  transform-origin: top center;
+  animation: ny-mail-card 2.8s cubic-bezier(0.45, 0, 0.2, 1) forwards;
+}
+
+.ny-mail-card .ny-note {
+  --tilt: 0deg;
+}
+
+/* การ์ดที่ใส่ซองไม่มีหมุด */
+.ny-mail-card .ny-pin {
+  display: none;
+}
+
+/* ช่องซองด้านหน้า เว้นร่องตัววีด้านบนให้เห็นการ์ดตอนสอดเข้าไป */
+.ny-env-front {
+  top: 260px;
+  height: 200px;
+  border-radius: 6px;
+  background: #fff3e8;
+  box-shadow: 0 10px 24px rgba(31, 43, 91, 0.25);
+  clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%);
+  z-index: 4;
+}
+
+/* ฝาซอง: เปิดชี้ขึ้น (อยู่หลังการ์ด) แล้วพับลงมาปิด (อยู่หน้าสุด) */
+.ny-env-flap {
+  top: 260px;
+  height: 120px;
+  background: #f6d2c4;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center;
+  z-index: 2;
+  animation: ny-mail-flap 2.8s cubic-bezier(0.45, 0, 0.2, 1) forwards;
+}
+
+.ny-env-seal {
+  position: absolute;
+  top: 356px;
+  left: calc(50% - 22px);
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #a8203a;
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+  box-shadow: 0 2px 6px rgba(31, 43, 91, 0.3);
+  transform: scale(0);
+  animation: ny-mail-seal 2.8s ease forwards;
+}
+
+.ny-mail-text {
+  margin: 0;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: #fffdf9;
+  color: #1f2b5b;
+  font-family: var(--hand);
+  font-weight: 600;
+  font-size: 18px;
+  opacity: 0;
+  animation: ny-mail-text 2.8s ease forwards;
+}
+
+@keyframes ny-mail-fade {
+  0% { opacity: 0; }
+  8%, 88% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes ny-mail-card {
+  0% { transform: translateY(-30px) scale(0.7); opacity: 0; }
+  12%, 20% { transform: translateY(0) scale(0.7); opacity: 1; }
+  50%, 100% { transform: translateY(235px) scale(0.7); opacity: 1; }
+}
+
+@keyframes ny-mail-flap {
+  0%, 50% { transform: rotateX(180deg); z-index: 2; }
+  57% { z-index: 5; }
+  64%, 100% { transform: rotateX(0deg); z-index: 5; }
+}
+
+@keyframes ny-mail-seal {
+  0%, 64% { transform: scale(0); }
+  71% { transform: scale(1.25); }
+  76%, 100% { transform: scale(1); }
+}
+
+@keyframes ny-mail-away {
+  0%, 80% { transform: none; opacity: 1; }
+  100% { transform: translateY(-120px) rotate(-8deg) scale(0.8); opacity: 0; }
+}
+
+@keyframes ny-mail-text {
+  0%, 62% { opacity: 0; transform: translateY(8px); }
+  72%, 92% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
 }
 
 /* ================== ป๊อปอัป ================== */
@@ -598,9 +749,11 @@
     gap: 34px;
   }
 
+  /* ตัวอย่างค้างอยู่กลางพื้นที่ใต้หัวเว็บตอนเลื่อนฟอร์ม (ไม่ชิดหัวเว็บ หมุดไม่โดนบัง)
+     200px ≈ ครึ่งความสูงของตัวอย่างที่ไม่มีรูป (ไม่มีปุ่มบันทึกแล้ว) ใบที่มีรูปจะอยู่ต่ำกว่ากลางนิดหน่อยแต่ยังเห็นทั้งใบ */
   .ny-preview {
     position: sticky;
-    top: calc(var(--header-h, 0px) + 16px);
+    top: max(calc(var(--header-h, 0px) + 20px), calc((100vh + var(--header-h, 0px)) / 2 - 200px));
   }
 }
 
@@ -616,41 +769,51 @@
     padding: 28px 15px 15px;
   }
 
-  .ny-board .ny-note-deco::after {
-    inset: 6px;
+  .ny-board .ny-note-stamp {
+    --hole: 2px;
+    top: 9px;
+    right: 9px;
+    width: 34px;
+    height: 41px;
+    padding: 3.5px;
   }
 
   .ny-board .ny-note-title {
-    margin-bottom: 8px;
-    font-size: 11px;
+    margin: 0 30px 8px 0;
+    font-size: 11.5px;
+    letter-spacing: 0;
   }
 
   .ny-board .ny-text-0 .ny-note-message {
-    font-size: 16px;
+    font-size: 13.5px;
   }
 
   .ny-board .ny-text-1 .ny-note-message {
-    font-size: 15px;
+    font-size: 12.5px;
   }
 
   .ny-board .ny-text-2 .ny-note-message {
-    font-size: 14px;
+    font-size: 12px;
   }
 
   .ny-board .ny-note-foot {
-    gap: 6px;
-    min-height: 40px;
-    font-size: 14px;
+    gap: 4px;
+    min-height: 30px;
+    font-size: 12.5px;
+  }
+
+  .ny-board .ny-note-from {
+    margin-right: 3px;
   }
 
   .ny-board .ny-note-seal {
-    width: 40px;
-    height: 40px;
+    width: 28px;
+    height: 28px;
   }
 
   .ny-board .ny-note-seal .ny-sticker {
-    width: 24px;
-    height: 24px;
+    width: 26px;
+    height: 26px;
   }
 }
 

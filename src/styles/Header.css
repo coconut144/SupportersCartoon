@@ -1,4 +1,4 @@
-/* หัวเว็บ: โลโก้ (public/images/logo-cartoon.png) ซ้าย เมนูแบบปากกาไฮไลต์ขวา
+/* หัวเว็บ: โลโก้ (public/images/logo-cartoon.png) + ลายมือ "♡ fan site" ซ้าย เมนูแบบปากกาไฮไลต์ขวา
    ติดด้านบนจอตลอด (sticky) แถบเต็มความกว้าง เนื้อหาข้างในยังกว้างไม่เกิน 880px เท่าเดิม
    ความสูงจริงของหัวเว็บเก็บไว้ใน --header-h (App.js วัดให้) ให้ส่วนอื่นเว้นที่ไม่โดนบัง */
 .main-header {
@@ -17,10 +17,31 @@
   gap: 12px;
 }
 
+.site-name {
+  position: relative;
+  display: block;
+  text-decoration: none;
+}
+
 .site-name img {
   display: block;
   width: auto;
   height: 60px;
+}
+
+/* ลายมือเล็ก ๆ เอียงมุมขวาบนของโลโก้ (ต่อจากหูกระต่าย zZ) */
+.site-name small {
+  position: absolute;
+  left: 100%;
+  top: 2px;
+  margin-left: 2px;
+  font-family: var(--hand);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--pink-deep);
+  transform: rotate(-8deg);
+  white-space: nowrap;
 }
 
 .main-nav {

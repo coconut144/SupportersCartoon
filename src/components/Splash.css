@@ -32,7 +32,7 @@
   animation: splash-name 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
 }
 
-/* ลายมือ "♡ fan site" เอียงมุมขวาบน (มีเฉพาะหน้าโหลด หัวเว็บใช้โลโก้อย่างเดียว) */
+/* ลายมือ "♡ fan site" เอียงมุมขวาบน (หัวเว็บก็มีแบบเดียวกันข้างโลโก้) */
 .splash-tag {
   position: absolute;
   left: 100%;

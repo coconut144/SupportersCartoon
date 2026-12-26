@@ -47,8 +47,10 @@ const games = [
     feature: 'newYear',
     title: 'อวยพรปีใหม่',
     description: 'ทำการ์ดอวยพรปีใหม่ให้น้องการ์ตูน แล้วส่งขึ้นบอร์ด',
-    labels: { first: 'ทำการ์ด', again: 'ดูการ์ดของฉัน' },
+    labels: { first: 'เขียนการ์ดอวยพร', again: 'ดูการ์ดของฉัน' },
     hasPlayed: () => readSent() !== null,
+    // ไม่ใช่เกม ปุ่มจึงเป็นแบบเส้นขอบเหมือนการ์ดอื่นเสมอ ไม่ขึ้นเป็นปุ่มเด่นสีชมพู
+    primary: false,
   },
   {
     path: '/game/certificate',
@@ -100,8 +102,8 @@ function GameCard({ game, state, primary, index }) {
 function GameHub() {
   const shown = games.filter((game) => !game.feature || features[game.feature]);
   const states = shown.map(cardState);
-  // ปุ่มเด่นสีชมพูได้ทีละใบ: การ์ดแรกที่ยังไม่เคยเล่น
-  const primaryIndex = states.findIndex((state) => state.played === false);
+  // ปุ่มเด่นสีชมพูได้ทีละใบ: การ์ดแรกที่ยังไม่เคยเล่น (ข้ามการ์ดที่ตั้ง primary: false)
+  const primaryIndex = states.findIndex((state, index) => state.played === false && shown[index].primary !== false);
   return (
     <section className="section">
       <h1 className="page-title">Games</h1>

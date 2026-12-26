@@ -82,6 +82,25 @@ test('ต้องกรอกชื่อและข้อความก่�
   expect(JSON.stringify({ ...window.localStorage })).not.toContain('ชื่อลับ');
 });
 
+test('ส่งสำเร็จแล้วเล่นแอนิเมชันใส่ซองก่อน จบแล้วค่อยเปิดป๊อปอัป (ลดการเคลื่อนไหวแล้วข้ามไปเลย)', async () => {
+  routes['POST /api/wishes'] = { card: CARD, won: false };
+  window.matchMedia = jest.fn(() => ({ matches: false }));
+  try {
+    const { container } = open();
+    type('ชื่อเล่น', 'มิว');
+    type('คำอวยพร', 'สวัสดีปีใหม่');
+    press('ส่งขึ้นบอร์ด');
+    expect(await screen.findByText('ส่งการ์ดถึงน้องการ์ตูนแล้ว')).toBeInTheDocument();
+    expect(container.querySelector('.ny-mail-card .ny-note')).toHaveTextContent('สวัสดีปีใหม่');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    fireEvent.animationEnd(container.querySelector('.ny-mail-stage'));
+    expect(await screen.findByRole('dialog')).toHaveTextContent('ส่งการ์ดแล้ว ขอบคุณนะ');
+    expect(container.querySelector('.ny-mail')).toBeNull();
+  } finally {
+    delete window.matchMedia;
+  }
+});
+
 test('คนทั่วไปส่งแล้วเห็นการ์ดตัวเอง ไม่มีคำว่ารางวัล และส่งซ้ำไม่ได้', async () => {
   routes['POST /api/wishes'] = { card: CARD, won: false };
   const { container, unmount } = open();
@@ -177,7 +196,7 @@ test('หลังบ้าน: ใส่รหัสแล้วเห็นข
   open(<NewYearAdmin />);
   expect(calls).toHaveLength(0);
   type('รหัสแอดมิน', 'my-secret-key');
-  press('เข้าหลังบ้าน');
+  press('เข้าสู่ระบบ');
   expect(await screen.findByText('มะปราง')).toBeInTheDocument();
   expect(calls.find((c) => c.key === 'GET /api/admin/overview').headers.Authorization).toBe('Bearer token');
   press('ซ่อนการ์ด');

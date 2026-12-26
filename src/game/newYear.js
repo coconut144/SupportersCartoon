@@ -21,22 +21,13 @@ export const COLORS = [
   { label: 'เขียว', bg: '#d9ecdc', line: '#8bbd97', deep: '#23613d' },
 ];
 
-export const CARD_TITLE = 'Happy New Year 2027';
+export const CARD_HEADING = 'Happy New Year';
 
 // ข้อความสั้นใช้ตัวใหญ่ ข้อความยาวใช้ตัวเล็กลง: คืน 0 (ใหญ่) / 1 / 2 (เล็ก)
 export const textStep = (message) => {
   const length = countChars(message.trim());
   return length <= 40 ? 0 : (length <= 80 ? 1 : 2);
 };
-
-// เกล็ดหิมะหกแฉก (จุดกลางอยู่ที่ 0,0 รัศมี 20) ใช้เป็นลายบนกระดาษ
-export const FLAKE_PATH = Array.from({ length: 6 }, (_, i) => {
-  const point = (x, y) => {
-    const angle = (i * Math.PI) / 3;
-    return `${(x * Math.cos(angle) - y * Math.sin(angle)).toFixed(2)} ${(x * Math.sin(angle) + y * Math.cos(angle)).toFixed(2)}`;
-  };
-  return `M0 0L${point(0, -20)}M${point(-5, -17)}L${point(0, -12)}L${point(5, -17)}`;
-}).join('');
 
 // คำอวยพรสำหรับปุ่มสุ่ม กดแล้วแก้ต่อเองได้ (แต่ละข้อยาวไม่เกิน MESSAGE_MAX ตัวอักษร)
 export const SUGGESTIONS = [
@@ -241,6 +232,7 @@ const TEXT_TOP = 176;
 const FOOT_H = 200;
 const PHOTO_H = 466;
 const TEXT_SIZES = [62, 54, 46];
+const LINE = 1.7; // ระยะบรรทัด = ระยะห่างเส้นบรรทัด (ตรงกับ line-height ของ .ny-note-message)
 const INK = STICKER_COLOR;
 
 // ตัดบรรทัดตามคำ และไม่ให้ ๆ ไปขึ้นต้นบรรทัดใหม่ (ติดไปกับคำข้างหน้าเสมอ)
@@ -266,24 +258,11 @@ function planNote(ctx, card, hasPhoto) {
     size -= 2;
     setFont(ctx, 500, size, HAND);
     lines = wrapWish(card.message.trim(), measure, NOTE_W - PAD * 2);
-  } while (lines.length * size * 1.55 > 1150 - fixed && size > 22);
-  return { lines, size, height: Math.max(740, fixed + lines.length * size * 1.55) };
+  } while (lines.length * size * LINE > 1150 - fixed && size > 22);
+  return { lines, size, height: Math.max(740, fixed + lines.length * size * LINE) };
 }
 
-function drawFlake(ctx, x, y, scale, color, width) {
-  if (typeof Path2D !== 'function') return;
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(scale, scale);
-  ctx.strokeStyle = color;
-  ctx.lineWidth = width;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.stroke(new Path2D(FLAKE_PATH));
-  ctx.restore();
-}
-
-// กระดาษ: เงา ลายเกล็ดหิมะสีขาว และกรอบเส้นบาง
+// กระดาษเขียนจดหมาย: พื้นสีพร้อมเงา
 function drawPaper(ctx, color, height) {
   ctx.save();
   ctx.shadowColor = 'rgba(31, 43, 91, 0.18)';
@@ -293,18 +272,78 @@ function drawPaper(ctx, color, height) {
   roundRect(ctx, 0, 0, NOTE_W, height, 16);
   ctx.fill();
   ctx.restore();
+}
 
+// แสตมป์มุมขวาบน: ขอบหยักรอยปรุแบบแสตมป์จดหมาย ข้างในเป็นรูปน้องตอนเด็ก (ตัวเดียวกับในรูปตารางรอบ)
+// หน้าเว็บวาดแบบเดียวกันใน .ny-note-stamp (NewYear.css) แก้ที่หนึ่งให้แก้อีกที่ด้วย
+export const STAMP_SRC = '/images/plan-sticker.png';
+const STAMP_W = 124;
+const STAMP_H = 148;
+const STAMP_HOLE = 6;
+const STAMP_INSET = 11;
+
+function drawStamp(ctx, color, image) {
+  const w = STAMP_W / 2;
+  const h = STAMP_H / 2;
   ctx.save();
-  roundRect(ctx, 0, 0, NOTE_W, height, 16);
-  ctx.clip();
-  drawFlake(ctx, NOTE_W - 50, 130, 9.4, 'rgba(255, 255, 255, 0.6)', 1.7);
-  drawFlake(ctx, 60, height - 250, 5.4, 'rgba(255, 255, 255, 0.6)', 1.9);
-  ctx.restore();
+  ctx.translate(NOTE_W - 36 - w, 30 + h);
+  ctx.rotate(0.1);
 
+  // กระดาษแสตมป์ แล้วเจาะรอยปรุด้วยวงกลมสีเดียวกับการ์ดตลอดขอบ
+  ctx.save();
+  ctx.shadowColor = 'rgba(31, 43, 91, 0.16)';
+  ctx.shadowBlur = 10;
+  ctx.shadowOffsetY = 4;
+  ctx.fillStyle = '#fffdf9';
+  ctx.fillRect(-w, -h, STAMP_W, STAMP_H);
+  ctx.restore();
+  ctx.fillStyle = color.bg;
+  const holes = (from, to, fixed, vertical) => {
+    const count = Math.round((to - from) / (STAMP_HOLE * 3));
+    for (let i = 0; i <= count; i += 1) {
+      const at = from + ((to - from) * i) / count;
+      ctx.beginPath();
+      ctx.arc(vertical ? fixed : at, vertical ? at : fixed, STAMP_HOLE, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  };
+  holes(-w, w, -h, false);
+  holes(-w, w, h, false);
+  holes(-h, h, -w, true);
+  holes(-h, h, w, true);
+
+  // พื้นสีกระดาษ แล้ววางรูปน้อง (พื้นโปร่งใส) ทั้งตัวชิดล่างของกรอบ
+  const x = -w + STAMP_INSET;
+  const y = -h + STAMP_INSET;
+  const iw = STAMP_W - STAMP_INSET * 2;
+  const ih = STAMP_H - STAMP_INSET * 2;
+  ctx.fillStyle = color.bg;
+  ctx.fillRect(x, y, iw, ih);
+  if (image && image.naturalWidth) {
+    const scale = Math.min((iw - 6) / image.naturalWidth, (ih - 6) / image.naturalHeight);
+    const dw = image.naturalWidth * scale;
+    const dh = image.naturalHeight * scale;
+    ctx.drawImage(image, -dw / 2, y + ih - dh, dw, dh);
+  }
   ctx.strokeStyle = color.line;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x, y, iw, ih);
+  ctx.restore();
+}
+
+// เส้นบรรทัดใต้ข้อความ ห่างเท่าระยะบรรทัด ลากต่อจนถึงท้ายการ์ด
+function drawRules(ctx, color, top, bottom, lineHeight) {
+  ctx.save();
+  ctx.strokeStyle = color.line;
+  ctx.globalAlpha = 0.55;
   ctx.lineWidth = 4;
-  roundRect(ctx, 26, 26, NOTE_W - 52, height - 52, 10);
+  ctx.beginPath();
+  for (let y = top + lineHeight; y <= bottom; y += lineHeight) {
+    ctx.moveTo(PAD, y);
+    ctx.lineTo(NOTE_W - PAD, y);
+  }
   ctx.stroke();
+  ctx.restore();
 }
 
 function drawPhoto(ctx, photo, y) {
@@ -324,39 +363,37 @@ function drawPhoto(ctx, photo, y) {
   ctx.drawImage(photo, (photo.naturalWidth - sw) / 2, (photo.naturalHeight - sh) / 2, sw, sh, PAD + border, y + border, innerW, innerH);
 }
 
-// ท้ายการ์ด: เส้นประ ชื่อ และสติกเกอร์บนตราวงกลมสีขาว
+// ท้ายการ์ด: สติกเกอร์ทางซ้าย และ "From ชื่อ" ชิดขวา
 function drawFoot(ctx, card, color, height) {
   const sticker = STICKERS[card.sticker];
-  const top = height - FOOT_H + 10;
-  ctx.strokeStyle = color.line;
-  ctx.lineWidth = 4;
-  ctx.setLineDash([12, 12]);
-  ctx.beginPath();
-  ctx.moveTo(PAD, top);
-  ctx.lineTo(NOTE_W - PAD - (sticker.path ? 170 : 0), top);
-  ctx.stroke();
-  ctx.setLineDash([]);
+  const hasSeal = sticker.path && typeof Path2D === 'function';
+  const right = NOTE_W - PAD;
+  const baseline = height - 96;
+  const maxW = NOTE_W - PAD * 2 - (sticker.path ? 190 : 0) - 90;
 
+  // ชื่อชิดขวา ย่อให้พอดีที่ว่าง แล้ววาง "From" (ฟอนต์เดียวกับหัวการ์ด) ไว้หน้าชื่อ
+  const name = card.name.trim() || ANONYMOUS_NAME;
   ctx.fillStyle = INK;
-  fitText(ctx, card.name.trim() || ANONYMOUS_NAME, PAD, height - 96, NOTE_W - PAD * 2 - (sticker.path ? 190 : 0), 48, 600, HAND, 'left');
-  if (!sticker.path || typeof Path2D !== 'function') return;
+  fitText(ctx, name, right, baseline, maxW, 48, 600, HAND, 'right');
+  const nameW = ctx.measureText(name).width;
+  ctx.fillStyle = color.deep;
+  ctx.textAlign = 'right';
+  setFont(ctx, 600, 32, HEAD);
+  ctx.fillText('From', right - nameW - 18, baseline);
+  if (!hasSeal) return;
 
   ctx.save();
-  ctx.translate(NOTE_W - PAD - 72, height - 142);
-  ctx.rotate(0.14);
-  ctx.fillStyle = '#fffdf9';
-  ctx.beginPath();
-  ctx.arc(0, 0, 78, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.scale(0.19, 0.19);
+  ctx.translate(PAD + 72, height - 142);
+  ctx.rotate(-0.14);
+  // สติกเกอร์ติดบนกระดาษตรง ๆ ไม่มีกรอบหรือพื้นรอง
+  ctx.scale(0.26, 0.26);
   ctx.translate(-256, -256);
   ctx.fillStyle = INK;
   ctx.fill(new Path2D(sticker.path));
   ctx.restore();
 }
 
-export function drawCard(ctx, raw, photo = null) {
+export function drawCard(ctx, raw, photo = null, stamp = null) {
   const card = normalizeCard(raw);
   const color = COLORS[card.color];
   ctx.save();
@@ -372,16 +409,16 @@ export function drawCard(ctx, raw, photo = null) {
   }
 
   const { lines, size, height } = planNote(ctx, card, Boolean(photo));
-  const top = Math.max(135, (CARD_H - height) / 2 + 30);
+  const top = Math.max(80, (CARD_H - height) / 2);
   ctx.translate(CARD_W / 2, top + height / 2);
   ctx.rotate((tiltOf(card.id) * Math.PI) / 180);
   ctx.translate(-NOTE_W / 2, -height / 2);
 
   drawPaper(ctx, color, height);
   ctx.fillStyle = color.deep;
-  ctx.textAlign = 'center';
-  setFont(ctx, 600, 36, HEAD);
-  ctx.fillText(CARD_TITLE, NOTE_W / 2, 126);
+  ctx.textAlign = 'left';
+  setFont(ctx, 600, 42, HEAD);
+  ctx.fillText(CARD_HEADING, PAD, 126);
 
   let y = TEXT_TOP;
   if (photo) {
@@ -389,24 +426,18 @@ export function drawCard(ctx, raw, photo = null) {
     y += PHOTO_H + 34;
   }
 
-  // ข้อความอยู่กลางพื้นที่ว่างระหว่างหัวกับท้ายการ์ด
-  const lineHeight = size * 1.55;
-  y += Math.max(0, (height - FOOT_H - y - lines.length * lineHeight) / 2);
+  // ข้อความเริ่มบรรทัดแรกใต้หัวการ์ด นั่งบนเส้นบรรทัดที่ลากต่อลงไปจนถึงชื่อ
+  const lineHeight = size * LINE;
+  drawRules(ctx, color, y, height - FOOT_H + 20, lineHeight);
   ctx.fillStyle = INK;
   ctx.textAlign = 'left';
   setFont(ctx, 500, size, HAND);
-  lines.forEach((line, index) => ctx.fillText(line, PAD, y + size * 1.08 + index * lineHeight));
+  lines.forEach((line, index) => ctx.fillText(line, PAD, y + size * 1.22 + index * lineHeight));
 
   drawFoot(ctx, card, color, height);
-
-  if (typeof Path2D === 'function') {
-    ctx.save();
-    ctx.translate(NOTE_W / 2 - 88, -112);
-    ctx.scale(0.346, 0.346);
-    ctx.fillStyle = pinColorOf(card.id);
-    ctx.fill(new Path2D(PIN_PATH));
-    ctx.restore();
-  }
+  // แสตมป์วาดทับเส้นบรรทัด เหมือนแปะไว้บนกระดาษ
+  drawStamp(ctx, color, stamp);
+  // รูปการ์ด (ป๊อปอัปหลังส่งและรูปที่บันทึก) ไม่มีหมุด หมุดมีแค่การ์ดที่ปักบนบอร์ดกับตัวอย่างข้างฟอร์ม
   ctx.restore();
 }
 
@@ -418,8 +449,11 @@ export async function paintCard(card) {
   const ctx = canvas.getContext ? canvas.getContext('2d') : null;
   if (!ctx) return null;
   await loadCertificateFonts();
-  const photo = card.photo ? await loadImage(card.photo).catch(() => null) : null;
-  drawCard(ctx, card, photo);
+  const [photo, stamp] = await Promise.all([
+    card.photo ? loadImage(card.photo).catch(() => null) : null,
+    loadImage(STAMP_SRC).catch(() => null),
+  ]);
+  drawCard(ctx, card, photo, stamp);
   return canvas;
 }
 

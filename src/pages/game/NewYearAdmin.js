@@ -53,7 +53,7 @@ function LoginForm({ onLogin }) {
           onChange={(event) => { setKey(event.target.value); setError(''); }}
         />
       </div>
-      <button type="submit" className="game-btn" disabled={busy}>{busy ? 'กำลังเข้า…' : 'เข้าหลังบ้าน'}</button>
+      <button type="submit" className="game-btn" disabled={busy}>{busy ? 'กำลังเข้าสู่ระบบ…' : 'เข้าสู่ระบบ'}</button>
       {error && <p className="ny-error" role="alert">{error}</p>}
     </form>
   );
@@ -194,7 +194,7 @@ function NewYearAdmin() {
       <Link to="/game/newyear" className="hand-link game-back">← อวยพรปีใหม่</Link>
       <header className="heart-hero">
         <p className="heart-kicker">NEW YEAR · ADMIN</p>
-        <h1 className="page-title">หลังบ้านอวยพรปีใหม่</h1>
+        <h1 className="visually-hidden">หลังบ้านอวยพรปีใหม่</h1>
       </header>
       {error && <p className="ny-error" role="alert">{error}</p>}
 

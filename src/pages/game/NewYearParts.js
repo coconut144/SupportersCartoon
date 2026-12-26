@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
-  COLORS, STICKERS, STICKER_COLOR, ANONYMOUS_NAME, OPC_NAME_MAX, PIN_PATH, FLAKE_PATH, CARD_TITLE, FILE_NAME,
+  COLORS, STICKERS, STICKER_COLOR, ANONYMOUS_NAME, OPC_NAME_MAX, PIN_PATH, CARD_HEADING, STAMP_SRC, FILE_NAME,
   tiltOf, textStep, pinColorOf, paintCard, canvasToJpeg, canDownload, sendContact,
 } from '../../game/newYear';
 import { downloadBlob } from './HeartPage';
@@ -19,6 +19,7 @@ export function StickerIcon({ index, label }) {
 }
 
 // การ์ด 1 ใบบนบอร์ด (ใช้เป็นตัวอย่างในฟอร์มด้วย) ข้อความของผู้ใช้แสดงเป็นข้อความล้วนเสมอ
+// หน้าตาเป็นกระดาษเขียนจดหมาย: หัว "Happy New Year" แสตมป์ปี เส้นบรรทัดใต้ข้อความ เซ็นชื่อชิดขวา
 export function NoteCard({ card, placeholder = false }) {
   const color = COLORS[card.color];
   const name = card.name.trim();
@@ -27,23 +28,56 @@ export function NoteCard({ card, placeholder = false }) {
       className={`ny-note ny-text-${textStep(card.message)}`}
       style={{ '--paper-bg': color.bg, '--paper-line': color.line, '--paper-deep': color.deep, '--tilt': `${tiltOf(card.id)}deg` }}
     >
-      <span className="ny-note-deco" aria-hidden="true">
-        <svg viewBox="-22 -22 44 44"><path d={FLAKE_PATH} /></svg>
-        <svg viewBox="-22 -22 44 44"><path d={FLAKE_PATH} /></svg>
-      </span>
       <svg className="ny-pin" viewBox="0 0 512 512" aria-hidden="true"><path fill={pinColorOf(card.id)} d={PIN_PATH} /></svg>
-      <p className="ny-note-title">{CARD_TITLE}</p>
+      <span className="ny-note-stamp" aria-hidden="true">
+        <span className="ny-note-stamp-photo" style={{ backgroundImage: `url(${STAMP_SRC})` }} />
+      </span>
+      <p className="ny-note-title">{CARD_HEADING}</p>
       {card.photo && <img className="ny-note-photo" src={card.photo} alt={`รูปจาก ${name || ANONYMOUS_NAME}`} loading="lazy" />}
-      <p className={`ny-note-message${card.message.trim() ? '' : ' is-empty'}`}>
-        {card.message.trim() || 'คำอวยพรของคุณจะอยู่ตรงนี้'}
-      </p>
+      {/* ยังไม่ได้พิมพ์ก็เหลือแค่เส้นบรรทัดว่าง ๆ ไว้ */}
+      <p className="ny-note-message">{card.message.trim()}</p>
       <div className="ny-note-foot">
-        <strong className={name || !placeholder ? '' : 'is-empty'}>{name || (placeholder ? 'ชื่อของคุณ' : ANONYMOUS_NAME)}</strong>
         {card.sticker > 0 && (
           <span className="ny-note-seal"><StickerIcon index={card.sticker} label={STICKERS[card.sticker].label} /></span>
         )}
+        {/* ตัวอย่างในฟอร์มที่ยังไม่พิมพ์ชื่อเหลือแค่ "From" การ์ดบนบอร์ดที่ไม่มีชื่อขึ้นเป็นชื่อไม่ระบุตัวตน */}
+        <strong>
+          <small className="ny-note-from">From</small>{name || (placeholder ? '' : ANONYMOUS_NAME)}
+        </strong>
       </div>
     </article>
+  );
+}
+
+// ================== แอนิเมชันส่งการ์ด ==================
+
+// คนที่ตั้ง "ลดการเคลื่อนไหว" (และตอนเทสต์ที่ไม่มี matchMedia) ข้ามแอนิเมชันไปเลย
+export const prefersMotion = () => typeof window.matchMedia === 'function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// หลังส่งสำเร็จ: การ์ดเลื่อนลงซอง ฝาซองพับปิด ติดตราหัวใจ แล้วซองลอยออกไป จบแล้วเรียก onDone
+// แตะที่ไหนก็ได้เพื่อข้าม
+export function MailAnimation({ card, onDone }) {
+  const done = useRef(false);
+  const finish = () => {
+    if (done.current) return;
+    done.current = true;
+    onDone();
+  };
+  useEffect(() => {
+    const timer = setTimeout(finish, 4000); // กันค้าง ถ้า animationend ไม่มา
+    return () => clearTimeout(timer);
+  });
+  return (
+    <div className="ny-mail" onClick={finish} role="presentation">
+      <div className="ny-mail-stage" onAnimationEnd={(event) => { if (event.target === event.currentTarget) finish(); }}>
+        <div className="ny-env-back" />
+        <div className="ny-mail-card"><NoteCard card={card} /></div>
+        <div className="ny-env-front" />
+        <div className="ny-env-flap" />
+        <span className="ny-env-seal" aria-hidden="true">♥</span>
+      </div>
+      <p className="ny-mail-text" role="status">ส่งการ์ดถึงน้องการ์ตูนแล้ว</p>
+    </div>
   );
 }
 
@@ -75,7 +109,7 @@ export function Dialog({ labelledBy, onClose, className = '', children }) {
   );
 }
 
-// ================== บันทึกการ์ดเป็นรูป ==================
+// ================== บันทึกการ์ดเป็นรูป (ทำได้หลังส่งแล้ว ในป๊อปอัปขอบคุณ) ==================
 
 const HOLD_TO_SAVE = 'กดค้างที่รูป (มือถือ) หรือคลิกขวา (คอม) แล้วเลือกบันทึกรูปภาพ';
 const CANNOT_DRAW = 'เครื่องนี้วาดการ์ดเป็นรูปไม่ได้ ลองเปิดด้วยเบราว์เซอร์อื่น';
@@ -89,32 +123,6 @@ async function saveCard(card) {
   if (!blob) return { note: CANNOT_DRAW };
   downloadBlob(blob, FILE_NAME);
   return { note: 'บันทึกการ์ดแล้ว ดูได้ในไฟล์ดาวน์โหลด' };
-}
-
-export function SaveButton({ card, disabled = false }) {
-  const [note, setNote] = useState('');
-  const [image, setImage] = useState('');
-  const handleSave = async () => {
-    const result = await saveCard(card);
-    setNote(result.note || '');
-    if (result.image) setImage(result.image);
-  };
-  return (
-    <>
-      <button type="button" className="game-btn game-btn-secondary" onClick={handleSave} disabled={disabled}>บันทึกการ์ดเป็นรูป</button>
-      <p className="ny-hint" role="status">{note || 'บันทึกเก็บไว้ได้ ไม่ต้องส่งขึ้นบอร์ดก็ได้'}</p>
-      {image && (
-        <Dialog labelledBy="ny-save-title" onClose={() => setImage('')}>
-          <div className="ny-dialog-body">
-            <h2 id="ny-save-title" tabIndex={-1}>บันทึกการ์ด</h2>
-            <p>{HOLD_TO_SAVE}</p>
-            <img className="ny-dialog-card" src={image} alt="การ์ดอวยพรของคุณ" />
-            <button type="button" className="game-btn game-btn-secondary" onClick={() => setImage('')}>ปิด</button>
-          </div>
-        </Dialog>
-      )}
-    </>
-  );
 }
 
 const canShareFiles = () => {

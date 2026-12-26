@@ -33,11 +33,11 @@ test('หน้าแรกแสดงโปรไฟล์ศิลปิน�
   expect(screen.getByRole('link', { name: 'BNK48 Official Website' })).toHaveAttribute('href', expect.stringContaining('bnk48.com'));
 });
 
-test('footer แสดงเครดิตกับเลขเวอร์ชัน ไม่มีช่องทางการติดตาม', () => {
+test('footer แสดงเครดิตทีมกับเลขเวอร์ชัน ไม่มีลิงก์และช่องทางการติดตาม', () => {
   render(<App />);
   const footer = screen.getByRole('contentinfo');
   expect(within(footer).queryByText('ช่องทางการติดตาม')).not.toBeInTheDocument();
-  expect(within(footer).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['/credits']);
+  expect(within(footer).queryAllByRole('link')).toHaveLength(0);
 
   expect(within(footer).getByText((_, el) => el.tagName === 'P' && el.textContent === `© ${new Date().getFullYear()} · Made with ♡ by Cartoon BNK48 Fanclub`)).toBeInTheDocument();
 
@@ -243,6 +243,18 @@ test('การ์ดเกมที่เคยเล่นแล้ว: ปุ
   const primary = container.querySelectorAll('.game-cta--primary');
   expect(primary).toHaveLength(1);
   expect(primary[0].closest('a')).toHaveAttribute('href', '/game/next-girls');
+  window.localStorage.clear();
+});
+
+test('การ์ดอวยพรปีใหม่ไม่ขึ้นเป็นปุ่มเด่นสีชมพู แม้เล่นเกมอื่นครบแล้ว', () => {
+  window.localStorage.clear();
+  ['naamtok-best', 'next-girls-best', 'quiz-best'].forEach((key) => window.localStorage.setItem(key, '5'));
+  window.localStorage.setItem('fan-card', JSON.stringify({ name: 'มิว', no: '0001', joined: '2026-12-26' }));
+  window.history.pushState({}, '', '/game');
+  const { container } = render(<App />);
+  const newYear = screen.getByRole('link', { name: /อวยพรปีใหม่/ });
+  expect(within(newYear).getByText('เขียนการ์ดอวยพร')).not.toHaveClass('game-cta--primary');
+  expect(container.querySelectorAll('.game-cta--primary')).toHaveLength(0);
   window.localStorage.clear();
 });
 

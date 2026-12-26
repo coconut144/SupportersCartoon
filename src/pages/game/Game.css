@@ -195,17 +195,15 @@
 }
 
 /* ================== หน้ารวมเกม ================== */
+/* การ์ดกว้างเท่ากันทุกใบ (จอกว้างแถวละ 2 ใบ จอแคบแถวละใบ)
+   ใบสุดท้ายที่เหลือเศษไม่ยืดเต็มแถว */
 .game-list {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
   gap: 28px 20px;
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.game-list li {
-  flex: 1 1 280px;
 }
 
 /* การ์ดเกม: ทั้งใบเป็นลิงก์ ชี้แล้วขอบเข้มขึ้น (ไม่ยก ไม่เพิ่มเงา) */
@@ -926,6 +924,7 @@
 
 .cert-field input[type='text'],
 .cert-field input[type='date'],
+.cert-field input[type='password'],
 .cert-field select,
 .cert-field textarea {
   width: 100%;

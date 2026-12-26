@@ -9,7 +9,7 @@ import {
   fetchBoard, fetchMine, buildSubmission, sendCard, shrinkPhoto,
 } from '../../game/newYear';
 import { Picker } from './HeartPage';
-import { NoteCard, StickerIcon, SaveButton, ThanksDialog, PrizeDialog, useTurnstile } from './NewYearParts';
+import { NoteCard, StickerIcon, ThanksDialog, PrizeDialog, MailAnimation, prefersMotion, useTurnstile } from './NewYearParts';
 
 const COLOR_OPTIONS = COLORS.map((color, index) => ({ value: index, name: color.label, style: { background: color.bg } }));
 const STICKER_OPTIONS = STICKERS.map(({ path, label }, index) => ({ value: index, name: label, text: path ? <StickerIcon index={index} /> : 'ไม่ติด' }));
@@ -119,7 +119,7 @@ function CardForm({ onSent }) {
         </div>
 
         <div className="ny-photo">
-          <span className="heart-picker-label" id="ny-photo-label">รูป (ไม่ใส่ก็ได้)</span>
+          <span className="heart-picker-label" id="ny-photo-label">รูป (ไม่บังคับ)</span>
           {draft.photo && <img src={draft.photo} alt="รูปที่แนบ" />}
           <label className="ny-photo-pick">
             {draft.photo ? 'เปลี่ยนรูป' : 'แนบรูป'}
@@ -137,13 +137,12 @@ function CardForm({ onSent }) {
           <button type="submit" className="game-btn" disabled={sending}>{sending ? 'กำลังส่ง…' : 'ส่งขึ้นบอร์ด'}</button>
           <button type="button" className="game-btn game-btn-secondary" disabled={sending} onClick={() => send(true)}>ส่งแบบไม่ระบุตัวตน</button>
         </div>
-        <p className="ny-hint">แบบไม่ระบุตัวตน การ์ดยังขึ้นบอร์ด แต่ไม่แสดงและไม่เก็บชื่อเล่น รูปที่แนบจะขึ้นบอร์ดหลังแอดมินตรวจแล้ว</p>
+        <p className="ny-hint">แบบไม่ระบุตัวตน การ์ดยังขึ้นบอร์ด แต่ไม่แสดงและไม่เก็บชื่อเล่น รูปที่แนบจะขึ้นบอร์ดหลังแอดมินตรวจสอบ</p>
       </form>
 
       <div className="ny-preview">
         <p className="heart-preview-cap">ตัวอย่างการ์ดของคุณ</p>
         <NoteCard card={preview} placeholder />
-        <SaveButton card={preview} disabled={!draft.message.trim()} />
       </div>
     </div>
   );
@@ -203,6 +202,7 @@ const withPhoto = (result, photo) => ({ ...result, card: { ...normalizeCard(resu
 function NewYearPage() {
   const [sent, setSent] = useState(readSent);
   const [dialog, setDialog] = useState(null); // 'prize-first' (ปิดแล้วต่อด้วยการ์ด) | 'prize' | 'thanks'
+  const [mailing, setMailing] = useState(null); // การ์ดที่กำลังเล่นแอนิเมชันใส่ซอง
   const [board, setBoard] = useState({ cards: [], next: null, open: true, status: 'loading' });
   useSnow();
 
@@ -255,7 +255,10 @@ function NewYearPage() {
       ...previous,
       cards: [{ ...next.card, photo: '' }, ...previous.cards.filter((card) => card.id !== next.card.id)],
     }));
-    setDialog(next.won ? 'prize-first' : 'thanks');
+    const firstDialog = next.won ? 'prize-first' : 'thanks';
+    // เล่นแอนิเมชันใส่ซองก่อน แล้วค่อยเปิดป๊อปอัป (คนที่ตั้งลดการเคลื่อนไหวเปิดป๊อปอัปเลย)
+    if (prefersMotion()) setMailing({ card: next.card, then: firstDialog });
+    else setDialog(firstDialog);
   };
 
   return (
@@ -272,6 +275,7 @@ function NewYearPage() {
 
       <Board board={board} onMore={() => loadBoard(board.next)} />
 
+      {mailing && <MailAnimation card={mailing.card} onDone={() => { setDialog(mailing.then); setMailing(null); }} />}
       {sent && dialog === 'thanks' && <ThanksDialog card={sent.card} onClose={() => setDialog(null)} />}
       {sent && sent.won && (dialog === 'prize' || dialog === 'prize-first') && (
         <PrizeDialog
