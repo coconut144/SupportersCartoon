@@ -74,11 +74,16 @@ function PhotoEditor({ src, alt, edit }) {
 }
 
 // การ์ด 1 ใบบนบอร์ด (ใช้เป็นตัวอย่างในฟอร์มด้วย) ข้อความของผู้ใช้แสดงเป็นข้อความล้วนเสมอ
-// หน้าตาเป็นกระดาษเขียนจดหมาย: หัว "Happy New Year" แสตมป์ปี เส้นบรรทัดใต้ข้อความ เซ็นชื่อชิดขวา
+// หน้าตาเป็นกระดาษเขียนจดหมาย: หัว "Happy New Year" แสตมป์มุมขวาบน (มีรูปจะแปะทับมุมรูป) เส้นบรรทัดใต้ข้อความ เซ็นชื่อชิดขวา
 // photoEdit (เฉพาะตัวอย่างในฟอร์ม) = ให้ลากจัดรูปในกรอบได้
 export function NoteCard({ card, placeholder = false, photoEdit = null }) {
   const color = COLORS[card.color];
   const name = card.name.trim();
+  const stamp = (
+    <span className="ny-note-stamp" aria-hidden="true">
+      <span className="ny-note-stamp-photo" style={{ backgroundImage: `url(${STAMP_SRC})` }} />
+    </span>
+  );
   return (
     <article
       className={`ny-note ny-text-${textStep(card.message)}${textPx(card.textSize) ? ' has-size' : ''}`}
@@ -88,13 +93,17 @@ export function NoteCard({ card, placeholder = false, photoEdit = null }) {
       }}
     >
       <svg className="ny-pin" viewBox="0 0 512 512" aria-hidden="true"><path fill={pinColorOf(card.id)} d={PIN_PATH} /></svg>
-      <span className="ny-note-stamp" aria-hidden="true">
-        <span className="ny-note-stamp-photo" style={{ backgroundImage: `url(${STAMP_SRC})` }} />
-      </span>
+      {!card.photo && stamp}
       <p className="ny-note-title">{CARD_HEADING}</p>
-      {card.photo && (photoEdit
-        ? <PhotoEditor src={card.photo} alt={`รูปจาก ${name || ANONYMOUS_NAME}`} edit={photoEdit} />
-        : <img className="ny-note-photo" src={card.photo} alt={`รูปจาก ${name || ANONYMOUS_NAME}`} loading="lazy" />)}
+      {/* การ์ดที่มีรูป: แสตมป์เอียงแปะทับมุมขวาบนของรูปแบบสแครปบุ๊ก (อยู่นอกกรอบลากรูป จะได้ไม่โดนตัด) */}
+      {card.photo && (
+        <div className="ny-note-photo-wrap">
+          {photoEdit
+            ? <PhotoEditor src={card.photo} alt={`รูปจาก ${name || ANONYMOUS_NAME}`} edit={photoEdit} />
+            : <img className="ny-note-photo" src={card.photo} alt={`รูปจาก ${name || ANONYMOUS_NAME}`} loading="lazy" />}
+          {stamp}
+        </div>
+      )}
       {/* ยังไม่ได้พิมพ์ก็เหลือแค่เส้นบรรทัดว่าง ๆ ไว้ */}
       <p className="ny-note-message">{card.message.trim()}</p>
       <div className="ny-note-foot">
@@ -115,24 +124,43 @@ export function NoteCard({ card, placeholder = false, photoEdit = null }) {
 // คนที่ตั้ง "ลดการเคลื่อนไหว" (และตอนเทสต์ที่ไม่มี matchMedia) ข้ามแอนิเมชันไปเลย
 export const prefersMotion = () => typeof window.matchMedia === 'function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// หลังส่งสำเร็จ: การ์ดเลื่อนลงซอง ฝาซองพับปิด ติดตราหัวใจ แล้วซองลอยออกไป จบแล้วเรียก onDone
-// แตะที่ไหนก็ได้เพื่อข้าม
+// หลังส่งสำเร็จ: การ์ดพับครึ่งแบบพับจดหมาย ซองเลื่อนขึ้นมารับ การ์ดเลื่อนลงซอง ฝาซองพับปิด ติดตราหัวใจ
+// แล้วซองลอยออกไป จบแล้วเรียก onDone แตะที่ไหนก็ได้เพื่อข้าม
+// การ์ดสูงไม่เท่ากัน (มีรูป/ข้อความยาว) จึงวัดความสูงแล้วย่อให้ครึ่งที่พับแล้วไม่ล้นซอง
+const FOLDED_MAX = 176; // ความสูงสูงสุดของการ์ดที่พับแล้วในซอง (px) ซองสูง 200px
+const MAIL_SCALE = 0.7;
+
 export function MailAnimation({ card, onDone }) {
   const done = useRef(false);
+  const fold = useRef(null);
+  const [scale, setScale] = useState(MAIL_SCALE);
   const finish = () => {
     if (done.current) return;
     done.current = true;
     onDone();
   };
+  useLayoutEffect(() => {
+    const height = fold.current ? fold.current.offsetHeight : 0;
+    if (height > 0) setScale(Math.min(MAIL_SCALE, (FOLDED_MAX * 2) / height));
+  }, []);
   useEffect(() => {
-    const timer = setTimeout(finish, 4000); // กันค้าง ถ้า animationend ไม่มา
+    const timer = setTimeout(finish, 4800); // กันค้าง ถ้า animationend ไม่มา
     return () => clearTimeout(timer);
   });
   return (
     <div className="ny-mail" onClick={finish} role="presentation">
       <div className="ny-mail-stage" onAnimationEnd={(event) => { if (event.target === event.currentTarget) finish(); }}>
         <div className="ny-env-back" />
-        <div className="ny-mail-card"><NoteCard card={card} /></div>
+        <div className="ny-mail-card" style={{ '--mail-scale': scale }}>
+          {/* พับครึ่ง: ครึ่งบนอยู่กับที่ ครึ่งล่างพลิกขึ้นมาทับ เห็นหลังกระดาษ */}
+          <div className="ny-fold" ref={fold}>
+            <div className="ny-fold-top"><NoteCard card={card} /></div>
+            <div className="ny-fold-flap" aria-hidden="true">
+              <div className="ny-fold-front"><NoteCard card={card} /></div>
+              <div className="ny-fold-back" style={{ '--paper-bg': COLORS[card.color].bg, '--paper-line': COLORS[card.color].line }} />
+            </div>
+          </div>
+        </div>
         <div className="ny-env-front" />
         <div className="ny-env-flap" />
         <span className="ny-env-seal" aria-hidden="true">♥</span>

@@ -370,12 +370,19 @@ const STAMP_H = 148;
 const STAMP_HOLE = 6;
 const STAMP_INSET = 11;
 
-function drawStamp(ctx, color, image) {
+// onPhoto = การ์ดมีรูป: แปะทับมุมขวาบนของรูป เอียงซ้าย (ตรงกับ .ny-note-photo-wrap .ny-note-stamp)
+// ไม่มีรูป: มุมขวาบนของการ์ด เอียงขวา
+function drawStamp(ctx, color, image, onPhoto = false) {
   const w = STAMP_W / 2;
   const h = STAMP_H / 2;
   ctx.save();
-  ctx.translate(NOTE_W - 36 - w, 30 + h);
-  ctx.rotate(0.1);
+  if (onPhoto) {
+    ctx.translate(NOTE_W - PAD + 32 - w, TEXT_TOP - 43 + h);
+    ctx.rotate(-0.14);
+  } else {
+    ctx.translate(NOTE_W - 36 - w, 30 + h);
+    ctx.rotate(0.1);
+  }
 
   // กระดาษแสตมป์ แล้วเจาะรอยปรุด้วยวงกลมสีเดียวกับการ์ดตลอดขอบ
   ctx.save();
@@ -524,7 +531,7 @@ export function drawCard(ctx, raw, photo = null, stamp = null) {
 
   drawFoot(ctx, card, color, height);
   // แสตมป์วาดทับเส้นบรรทัด เหมือนแปะไว้บนกระดาษ
-  drawStamp(ctx, color, stamp);
+  drawStamp(ctx, color, stamp, Boolean(photo));
   // รูปการ์ด (ป๊อปอัปหลังส่งและรูปที่บันทึก) ไม่มีหมุด หมุดมีแค่การ์ดที่ปักบนบอร์ดกับตัวอย่างข้างฟอร์ม
   ctx.restore();
 }
