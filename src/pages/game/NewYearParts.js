@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   COLORS, STICKERS, STICKER_COLOR, ANONYMOUS_NAME, OPC_NAME_MAX, PIN_PATH, CARD_HEADING, STAMP_SRC, FILE_NAME,
-  tiltOf, textStep, pinColorOf, paintCard, canvasToJpeg, canDownload, sendContact,
+  tiltOf, textStep, textPx, pinColorOf, paintCard, canvasToJpeg, canDownload, sendContact, photoLayout, moveCrop,
 } from '../../game/newYear';
 import { downloadBlob } from './HeartPage';
 
@@ -18,22 +18,83 @@ export function StickerIcon({ index, label }) {
   );
 }
 
+// ลูกศรเลื่อนรูปทีละนิด (กด Shift ค้างเลื่อนทีละมาก) ทิศเดียวกับที่รูปขยับ
+const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+
+// รูปในตัวอย่างการ์ด: ลากเพื่อเลือกส่วนที่จะโชว์ในกรอบ หรือโฟกัสแล้วกดลูกศร
+// edit = { size: ขนาดรูปจริง, crop, onChange(crop) }
+function PhotoEditor({ src, alt, edit }) {
+  const frame = useRef(null);
+  const drag = useRef(null);
+  const { size, crop, onChange } = edit;
+  const layout = photoLayout(size, crop);
+
+  const start = (event) => {
+    if (event.button > 0) return;
+    drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, crop: layout };
+    if (event.currentTarget.setPointerCapture) event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const move = (event) => {
+    const from = drag.current;
+    const rect = frame.current.getBoundingClientRect();
+    if (!from || from.id !== event.pointerId || !rect.width || !rect.height) return;
+    onChange(moveCrop(size, from.crop, (event.clientX - from.x) / rect.width, (event.clientY - from.y) / rect.height));
+  };
+  const end = () => { drag.current = null; };
+  const key = (event) => {
+    const arrow = ARROWS[event.key];
+    if (!arrow) return;
+    event.preventDefault();
+    const step = event.shiftKey ? 0.1 : 0.03;
+    onChange(moveCrop(size, crop, arrow[0] * step, arrow[1] * step));
+  };
+
+  return (
+    <div
+      ref={frame}
+      className="ny-note-photo ny-note-photo-edit"
+      role="group"
+      tabIndex={0}
+      aria-label="จัดตำแหน่งรูป ลากรูปหรือกดปุ่มลูกศรเพื่อเลื่อน"
+      onPointerDown={start}
+      onPointerMove={move}
+      onPointerUp={end}
+      onPointerCancel={end}
+      onKeyDown={key}
+    >
+      <img
+        src={src}
+        alt={alt}
+        draggable={false}
+        style={{ width: `${layout.w * 100}%`, height: `${layout.h * 100}%`, left: `${layout.left * 100}%`, top: `${layout.top * 100}%` }}
+      />
+      <span className="ny-note-photo-hint" aria-hidden="true">ลากเพื่อจัดรูป</span>
+    </div>
+  );
+}
+
 // การ์ด 1 ใบบนบอร์ด (ใช้เป็นตัวอย่างในฟอร์มด้วย) ข้อความของผู้ใช้แสดงเป็นข้อความล้วนเสมอ
 // หน้าตาเป็นกระดาษเขียนจดหมาย: หัว "Happy New Year" แสตมป์ปี เส้นบรรทัดใต้ข้อความ เซ็นชื่อชิดขวา
-export function NoteCard({ card, placeholder = false }) {
+// photoEdit (เฉพาะตัวอย่างในฟอร์ม) = ให้ลากจัดรูปในกรอบได้
+export function NoteCard({ card, placeholder = false, photoEdit = null }) {
   const color = COLORS[card.color];
   const name = card.name.trim();
   return (
     <article
-      className={`ny-note ny-text-${textStep(card.message)}`}
-      style={{ '--paper-bg': color.bg, '--paper-line': color.line, '--paper-deep': color.deep, '--tilt': `${tiltOf(card.id)}deg` }}
+      className={`ny-note ny-text-${textStep(card.message)}${textPx(card.textSize) ? ' has-size' : ''}`}
+      style={{
+        '--paper-bg': color.bg, '--paper-line': color.line, '--paper-deep': color.deep, '--tilt': `${tiltOf(card.id)}deg`,
+        ...(textPx(card.textSize) ? { '--msg-size': textPx(card.textSize) } : {}),
+      }}
     >
       <svg className="ny-pin" viewBox="0 0 512 512" aria-hidden="true"><path fill={pinColorOf(card.id)} d={PIN_PATH} /></svg>
       <span className="ny-note-stamp" aria-hidden="true">
         <span className="ny-note-stamp-photo" style={{ backgroundImage: `url(${STAMP_SRC})` }} />
       </span>
       <p className="ny-note-title">{CARD_HEADING}</p>
-      {card.photo && <img className="ny-note-photo" src={card.photo} alt={`รูปจาก ${name || ANONYMOUS_NAME}`} loading="lazy" />}
+      {card.photo && (photoEdit
+        ? <PhotoEditor src={card.photo} alt={`รูปจาก ${name || ANONYMOUS_NAME}`} edit={photoEdit} />
+        : <img className="ny-note-photo" src={card.photo} alt={`รูปจาก ${name || ANONYMOUS_NAME}`} loading="lazy" />)}
       {/* ยังไม่ได้พิมพ์ก็เหลือแค่เส้นบรรทัดว่าง ๆ ไว้ */}
       <p className="ny-note-message">{card.message.trim()}</p>
       <div className="ny-note-foot">

@@ -25,6 +25,7 @@ const adminCard = (raw, seq, visible, photoStatus) => {
     message: card.message,
     color: card.color,
     sticker: card.sticker,
+    textSize: card.textSize || 0,
     createdAt: card.createdAt,
     hidden: visible === null,
     photoStatus: photoStatus || 'none',

@@ -98,6 +98,26 @@
   border-radius: 8px;
 }
 
+.ny-zoom {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  font-family: var(--display);
+  font-size: 15px;
+}
+
+.ny-zoom input {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--ink);
+}
+
+.ny-photo .ny-hint {
+  width: 100%;
+  margin: 0;
+}
+
 /* ช่องเลือกไฟล์จริงโปร่งใสทับทั้งปุ่ม ใช้คีย์บอร์ดและแตะได้ตามปกติ */
 .ny-photo-pick {
   position: relative;
@@ -137,15 +157,34 @@
   margin-bottom: 10px;
 }
 
-.ny-sent {
+/* การ์ดที่ส่งไปแล้ว อยู่เหนือฟอร์ม */
+.ny-mine {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: 28px;
+  padding: 16px 20px;
 }
 
-.ny-sent h2,
-.ny-sent p {
+.ny-mine-text h2 {
+  margin: 0 0 4px;
+  font-size: 21px;
+}
+
+.ny-mine-text p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.ny-mine-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ny-mine-actions .game-btn {
   margin: 0;
 }
 
@@ -242,12 +281,58 @@
 
 .ny-note-photo {
   display: block;
-  width: 100%;
+  /* content-box: ข้างในกรอบ (ไม่รวมขอบขาว) เป็น 3:2 พอดีกับรูปที่ตัดไว้และกรอบในรูปที่บันทึก */
+  box-sizing: content-box;
+  width: calc(100% - 12px);
   aspect-ratio: 3 / 2;
   margin-bottom: 12px;
   border: 6px solid #fff;
   box-shadow: 0 2px 6px rgba(31, 43, 91, 0.18);
   object-fit: cover;
+}
+
+/* ตัวอย่างในฟอร์ม: ลากรูปเพื่อจัดตำแหน่ง (touch-action: none = ลากรูปแทนการเลื่อนหน้า) */
+.ny-note-photo-edit {
+  position: relative;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ny-note-photo-edit:active {
+  cursor: grabbing;
+}
+
+.ny-note-photo-edit:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.ny-note-photo-edit img {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.ny-note-photo-hint {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(31, 43, 91, 0.72);
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.4;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.ny-note-photo-edit:active .ny-note-photo-hint {
+  opacity: 0;
 }
 
 /* เส้นบรรทัดห่างเท่าระยะบรรทัด (1.7em) ตัวหนังสือจึงนั่งบนเส้นพอดีทุกขนาด และสระล่างไม่ทับเส้น
@@ -268,6 +353,11 @@
 
 .ny-text-2 .ny-note-message {
   font-size: 13px;
+}
+
+/* ขนาดที่คนเขียนเลือกเอง (--msg-size = px บนตัวอย่างการ์ด) บนบอร์ดย่อลงตามสัดส่วนเดียวกับแบบอัตโนมัติ (17 → 13, 23 → 15) */
+.ny-note.has-size .ny-note-message {
+  font-size: calc(var(--msg-size) * 0.333px + 7.33px);
 }
 
 .ny-note-foot {
@@ -329,6 +419,7 @@
 .ny-preview .ny-text-0 .ny-note-message { font-size: 23px; }
 .ny-preview .ny-text-1 .ny-note-message { font-size: 20px; }
 .ny-preview .ny-text-2 .ny-note-message { font-size: 17px; }
+.ny-preview .ny-note.has-size .ny-note-message { font-size: calc(var(--msg-size) * 1px); }
 .ny-preview .ny-note-foot { gap: 10px; min-height: 58px; font-size: 18px; }
 .ny-preview .ny-note-title { font-size: 17px; margin-right: 50px; }
 
@@ -794,6 +885,10 @@
 
   .ny-board .ny-text-2 .ny-note-message {
     font-size: 12px;
+  }
+
+  .ny-board .ny-note.has-size .ny-note-message {
+    font-size: calc(var(--msg-size) * 0.25px + 7.75px);
   }
 
   .ny-board .ny-note-foot {

@@ -16,6 +16,7 @@ const MESSAGE_MAX = 140;
 const OPC_NAME_MAX = 60;
 const COLOR_COUNT = 4;     // ต้องตรงกับ COLORS ใน src/game/newYear.js
 const STICKER_COUNT = 6;   // ต้องตรงกับ STICKERS (ช่อง 0 = ไม่ติด)
+const TEXT_SIZE_COUNT = 7; // ต้องตรงกับ TEXT_SIZES_CHOICES (ช่อง 0 = อัตโนมัติ)
 const ANONYMOUS_NAME = 'ไม่ระบุตัวตน';
 const PHOTO_MAX_BYTES = 1.5 * 1024 * 1024;
 const PHOTO_MAX_SIDE = 1000;
@@ -81,7 +82,7 @@ async function redis(commands) {
 }
 
 // บันทึกการ์ดและนับลำดับในสคริปต์เดียว Redis รันสคริปต์ทีละตัวจนจบ จึงไม่มีคำขออื่นแทรกกลาง
-//   คืน [0, การ์ดเดิม]  เครื่องนี้ส่งไปแล้ว ไม่นับเพิ่ม
+//   คืน [0, การ์ดเดิม]  รหัสการ์ดนี้ส่งไปแล้ว (กดส่งซ้ำตอนเน็ตหลุด) ไม่นับเพิ่ม
 //       [1, การ์ดใหม่]  บันทึกแล้ว
 //       [2, '']        ปิดรับแล้ว
 const SUBMIT_SCRIPT = `
@@ -145,13 +146,14 @@ const sha256 = (text) => crypto.createHash('sha256').update(String(text)).digest
 const hmac = (secret, text) => crypto.createHmac('sha256', secret).update(text).digest('hex');
 const sameText = (a, b) => crypto.timingSafeEqual(Buffer.from(sha256(a)), Buffer.from(sha256(b)));
 
-// id ของการ์ดคือแฮชของรหัสเครื่อง: เครื่องเดิมได้ id เดิมเสมอ (ส่งซ้ำไม่นับเพิ่ม) และย้อนกลับไปหารหัสเครื่องไม่ได้
+// id ของการ์ดคือแฮชของรหัสการ์ดที่เครื่องสุ่มให้การ์ดแต่ละใบ (ส่งได้หลายใบ ใบละรหัส)
+// รหัสเดิมได้ id เดิมเสมอ กดส่งซ้ำตอนเน็ตหลุดจึงไม่นับเพิ่ม และย้อนกลับไปหารหัสไม่ได้
 function cardIdOf(deviceToken) {
   if (typeof deviceToken !== 'string' || !/^[A-Za-z0-9-]{16,64}$/.test(deviceToken)) return null;
   return sha256(`card:${deviceToken}`).slice(0, 24);
 }
 
-// โทเค็นรับสิทธิ์คำนวณจากรหัสเครื่องกับคีย์ลับ เน็ตหลุดแล้วลองใหม่จึงได้โทเค็นเดิม ฐานข้อมูลเก็บแค่แฮช
+// โทเค็นรับสิทธิ์คำนวณจากรหัสการ์ดกับคีย์ลับ เน็ตหลุดแล้วลองใหม่จึงได้โทเค็นเดิม ฐานข้อมูลเก็บแค่แฮช
 const claimTokenOf = (secret, deviceToken) => hmac(secret, `claim:${deviceToken}`);
 
 const adminSignature = ({ secret, adminKey }, expires) => hmac(secret, `admin:${expires}:${sha256(adminKey)}`);
@@ -268,7 +270,7 @@ const withErrors = (run) => async (req, res) => {
 };
 
 module.exports = {
-  NAME_MAX, MESSAGE_MAX, OPC_NAME_MAX, COLOR_COUNT, STICKER_COUNT, ANONYMOUS_NAME, SUBMIT_SCRIPT,
+  NAME_MAX, MESSAGE_MAX, OPC_NAME_MAX, COLOR_COUNT, STICKER_COUNT, TEXT_SIZE_COUNT, ANONYMOUS_NAME, SUBMIT_SCRIPT,
   fail, settings, readWinners, keyOf, redis, submitCommand, winnerField, winnerOfCard, toObject, parseCard, rateCommands, ipOf,
   sha256, sameText, cardIdOf, claimTokenOf, createAdminSession, isAdminSession,
   requireText, tidy, readPhoto, jpegSize, pickIndex, readBody, savePhoto, deletePhoto, sendPhoto, withErrors,

@@ -23,7 +23,14 @@ export const COLORS = [
 
 export const CARD_HEADING = 'Happy New Year';
 
-// ข้อความสั้นใช้ตัวใหญ่ ข้อความยาวใช้ตัวเล็กลง: คืน 0 (ใหญ่) / 1 / 2 (เล็ก)
+// ขนาดตัวหนังสือที่คนเขียนเลือกได้ เป็นขนาดจริง (px) บนตัวอย่างการ์ด บอร์ดและรูปที่บันทึกย่อขยายตามสัดส่วน
+// ลำดับในรายการคือเลขที่เก็บใน server (ต้องตรงกับ TEXT_SIZE_COUNT ใน api) ช่อง 0 = อัตโนมัติตามความยาวข้อความ
+export const TEXT_SIZES_CHOICES = [null, 16, 18, 20, 22, 24, 26];
+
+// ขนาดที่เลือก (px บนตัวอย่างการ์ด) หรือ null ถ้าเลือกอัตโนมัติ
+export const textPx = (textSize) => TEXT_SIZES_CHOICES[textSize] || null;
+
+// อัตโนมัติ: ข้อความสั้นใช้ตัวใหญ่ ข้อความยาวใช้ตัวเล็กลง คืน 0 (ใหญ่) / 1 / 2 (เล็ก)
 export const textStep = (message) => {
   const length = countChars(message.trim());
   return length <= 40 ? 0 : (length <= 80 ? 1 : 2);
@@ -48,7 +55,7 @@ export function pickSuggestion(rng = Math.random, previous = '') {
   return pool[Math.floor(rng() * pool.length)];
 }
 
-export const EMPTY_DRAFT = { name: '', message: '', color: 0, sticker: 0, photo: '' };
+export const EMPTY_DRAFT = { name: '', message: '', color: 0, sticker: 0, textSize: 0, photo: '', photoSize: null, crop: null };
 
 export const countChars = (text) => [...text].length;
 
@@ -65,6 +72,7 @@ export function normalizeCard(raw) {
     photo: text(source.photo),
     color: indexIn(COLORS, source.color),
     sticker: indexIn(STICKERS, source.sticker),
+    textSize: indexIn(TEXT_SIZES_CHOICES, source.textSize),
   };
 }
 
@@ -85,9 +93,10 @@ export const PIN_PATH = 'M340 22L463 118Q482 133 467 152Q451 172 429 158L414 148
 
 // ================== ข้อมูลในเครื่อง ==================
 
-const DEVICE_KEY = 'newyear-device';
-const SENT_KEY = 'newyear-sent';
-const PENDING_KEY = 'newyear-pending';
+const SENT_KEY = 'newyear-sent';       // การ์ดที่ส่งสำเร็จจากเครื่องนี้ ใหม่สุดก่อน
+const PENDING_KEY = 'newyear-pending'; // รหัสของการ์ดที่กดส่งแล้วแต่ยังไม่รู้ผล
+const OLD_DEVICE_KEY = 'newyear-device'; // รุ่นแรกที่ส่งได้เครื่องละใบ ใช้อ่านการ์ดเก่าเท่านั้น
+const TOKEN_PATTERN = /^[A-Za-z0-9-]{16,64}$/;
 
 const store = {
   get(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } },
@@ -102,40 +111,57 @@ function randomToken() {
   return [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
-// รหัสเครื่อง: 1 เครื่อง 1 การ์ด เก็บไม่ได้ (โหมดส่วนตัว) ก็ใช้ค่าเดิมไปจนกว่าจะปิดหน้า ลองส่งซ้ำจึงยังเป็นคนเดิม
-let memoryToken = null;
-export function readDevice() {
-  const saved = store.get(DEVICE_KEY) || memoryToken;
-  if (saved && /^[A-Za-z0-9-]{16,64}$/.test(saved)) return saved;
-  memoryToken = randomToken();
-  store.set(DEVICE_KEY, memoryToken);
-  return memoryToken;
+// รหัสการ์ด: การ์ดแต่ละใบมีรหัสของตัวเอง ส่งได้หลายใบ
+// กดส่งแล้วเน็ตหลุด รหัสยังค้างอยู่ กดส่งใหม่จึงได้การ์ดใบเดิม ไม่ขึ้นซ้ำ ส่งสำเร็จแล้วใบต่อไปได้รหัสใหม่
+// เก็บไม่ได้ (โหมดส่วนตัว) ก็จำไว้ในหน้าไปจนกว่าจะปิดหน้า
+let memoryPending = null;
+export function pendingToken() {
+  const saved = store.get(PENDING_KEY) || memoryPending;
+  return saved && TOKEN_PATTERN.test(saved) ? saved : null;
 }
 
-// ผลที่ส่งสำเร็จจากเครื่องนี้ (การ์ด + ข้อมูลรับของถ้ามี)
+export function startCard() {
+  const token = pendingToken() || randomToken();
+  memoryPending = token;
+  store.set(PENDING_KEY, token);
+  return token;
+}
+
+export const clearPending = () => { memoryPending = null; store.remove(PENDING_KEY); };
+
+function readEntry(data, fallbackToken) {
+  if (!data || !data.card || typeof data.card.message !== 'string') return null;
+  const token = typeof data.token === 'string' && TOKEN_PATTERN.test(data.token) ? data.token : fallbackToken;
+  return token ? { ...data, token, card: normalizeCard(data.card) } : null;
+}
+
+// การ์ดที่ส่งสำเร็จจากเครื่องนี้ แต่ละใบ = { token, card, won, ...ข้อมูลรับของถ้ามี } ใหม่สุดก่อน
 export function readSent() {
   try {
     const data = JSON.parse(store.get(SENT_KEY));
-    return data && data.card && typeof data.card.message === 'string' ? { ...data, card: normalizeCard(data.card) } : null;
+    if (Array.isArray(data)) return data.map((entry) => readEntry(entry)).filter(Boolean);
+    const old = readEntry(data, store.get(OLD_DEVICE_KEY)); // รุ่นแรกเก็บไว้ใบเดียว
+    return old ? [old] : [];
   } catch (e) {
-    return null;
+    return [];
   }
 }
 
-export function saveSent(sent) {
-  // พื้นที่ไม่พอเพราะรูป เก็บเฉพาะข้อความแทน
-  if (!store.set(SENT_KEY, JSON.stringify(sent))) {
-    store.set(SENT_KEY, JSON.stringify({ ...sent, card: { ...sent.card, photo: '' } }));
+// รูปกินที่มาก เก็บรูปไว้แค่ใบล่าสุด พื้นที่ยังไม่พอก็เก็บแต่ข้อความ
+export function saveSent(list) {
+  const noPhoto = (entry) => ({ ...entry, card: { ...entry.card, photo: '' } });
+  if (!store.set(SENT_KEY, JSON.stringify(list.map((entry, i) => (i === 0 ? entry : noPhoto(entry)))))) {
+    store.set(SENT_KEY, JSON.stringify(list.map(noPhoto)));
   }
-  store.remove(PENDING_KEY);
 }
 
-export const clearSent = () => { store.remove(SENT_KEY); store.remove(PENDING_KEY); };
+// ใส่การ์ดใบใหม่ไว้หน้าสุด (ใบเดิมที่ id ซ้ำถูกแทน) ถ้าเป็นใบที่ค้างส่งอยู่ ใบต่อไปจะได้รหัสใหม่
+export function addSent(list, entry) {
+  if (entry.token === pendingToken()) clearPending();
+  return [entry, ...list.filter((item) => item.card.id !== entry.card.id)];
+}
 
-// จำไว้ว่ากำลังส่ง ถ้าเน็ตหลุดหรือปิดหน้าไปก่อนได้คำตอบ เปิดใหม่จะถามผลจาก server ให้เอง
-export const markPending = () => store.set(PENDING_KEY, '1');
-export const clearPending = () => store.remove(PENDING_KEY);
-export const hasPending = () => store.get(PENDING_KEY) === '1';
+export const clearSent = () => { store.remove(SENT_KEY); store.remove(OLD_DEVICE_KEY); clearPending(); };
 
 // ================== คุยกับ server ==================
 
@@ -170,12 +196,13 @@ export async function fetchBoard(after) {
 }
 
 // ส่งแบบไม่ระบุตัวตน: ไม่มีชื่อเล่นอยู่ในคำขอเลย
-export function buildSubmission(device, draft, anonymous, turnstile) {
+export function buildSubmission(token, draft, anonymous, turnstile) {
   const body = {
-    token: device,
+    token,
     message: draft.message.trim(),
     color: draft.color,
     sticker: draft.sticker,
+    textSize: draft.textSize || 0,
     anonymous,
   };
   if (!anonymous) body.name = draft.name.trim();
@@ -185,7 +212,7 @@ export function buildSubmission(device, draft, anonymous, turnstile) {
 }
 
 export const sendCard = (submission) => postJson('/api/wishes', submission);
-export const fetchMine = (device) => request('/api/wishes?mine=1', { headers: { 'x-device-token': device } });
+export const fetchMine = (token) => request('/api/wishes?mine=1', { headers: { 'x-device-token': token } });
 export const sendContact = (claimToken, opcName) => postJson('/api/prize/contact', { claimToken, opcName });
 
 // ================== รูปที่แนบ ==================
@@ -220,6 +247,66 @@ export async function shrinkPhoto(file) {
   }
 }
 
+// รูปที่แนบพร้อมขนาด ไว้จัดตำแหน่งในกรอบ
+export async function preparePhoto(file) {
+  const src = await shrinkPhoto(file);
+  const image = await loadImage(src);
+  return { src, width: image.naturalWidth, height: image.naturalHeight };
+}
+
+// ================== จัดรูปในกรอบ ==================
+
+// กรอบรูปบนการ์ดกว้าง:สูง = 3:2 (ทั้งหน้าเว็บ .ny-note-photo และในรูปที่บันทึก)
+export const PHOTO_RATIO = 3 / 2;
+export const ZOOM_MAX = 3;
+export const DEFAULT_CROP = { x: 0.5, y: 0.5, zoom: 1 };
+
+const clamp = (value, min, max) => Math.min(max, Math.max(min, Number.isFinite(value) ? value : (min + max) / 2));
+
+// crop = จุดของรูป (0–1) ที่อยู่กลางกรอบ กับระดับขยาย (1 = รูปพอดีเต็มกรอบ)
+// คืนขนาดและตำแหน่งของรูปเทียบกับกรอบ (1 = เท่ากรอบ) โดยไม่ให้มีช่องว่างในกรอบ
+export function photoLayout(size, crop = DEFAULT_CROP) {
+  const zoom = clamp(crop.zoom, 1, ZOOM_MAX);
+  const cover = Math.max(PHOTO_RATIO / size.width, 1 / size.height);
+  const w = (size.width * cover * zoom) / PHOTO_RATIO;
+  const h = size.height * cover * zoom;
+  const x = clamp(crop.x, 1 / (2 * w), 1 - 1 / (2 * w));
+  const y = clamp(crop.y, 1 / (2 * h), 1 - 1 / (2 * h));
+  return { x, y, zoom, w, h, left: 0.5 - x * w, top: 0.5 - y * h };
+}
+
+// เลื่อนรูปตามที่ลาก (dx, dy เป็นสัดส่วนของกรอบ ลากไปทางขวา = เห็นส่วนซ้ายของรูปมากขึ้น)
+export function moveCrop(size, crop, dx, dy) {
+  const layout = photoLayout(size, crop);
+  const next = photoLayout(size, { zoom: layout.zoom, x: layout.x - dx / layout.w, y: layout.y - dy / layout.h });
+  return { x: next.x, y: next.y, zoom: next.zoom };
+}
+
+export function zoomCrop(size, crop, zoom) {
+  const next = photoLayout(size, { ...crop, zoom });
+  return { x: next.x, y: next.y, zoom: next.zoom };
+}
+
+// ตัดรูปตามที่จัดไว้เป็น JPEG สัดส่วน 3:2 ส่งขึ้น server แบบนี้ บอร์ดกับรูปที่บันทึกจึงเห็นตรงกัน
+export async function cropPhoto(src, crop) {
+  const image = await loadImage(src);
+  const size = { width: image.naturalWidth, height: image.naturalHeight };
+  const { x, y, w, h } = photoLayout(size, crop || DEFAULT_CROP);
+  const sw = size.width / w;
+  const sh = size.height / h;
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(3, Math.round(Math.min(PHOTO_MAX_SIDE, sw)));
+  canvas.height = Math.max(2, Math.round(canvas.width / PHOTO_RATIO));
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('image');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(image, x * size.width - sw / 2, y * size.height - sh / 2, sw, sh, 0, 0, canvas.width, canvas.height);
+  const data = canvas.toDataURL('image/jpeg', 0.85);
+  if (!data.startsWith('data:image/jpeg')) throw new Error('image');
+  return data;
+}
+
 // ================== การ์ดเป็นรูป ==================
 
 export const CARD_W = 1080;
@@ -230,7 +317,7 @@ const NOTE_W = 860;
 const PAD = 72;
 const TEXT_TOP = 176;
 const FOOT_H = 200;
-const PHOTO_H = 466;
+const PHOTO_H = 488; // ข้างในกรอบ 684 × 456 = 3:2 เท่ากรอบในหน้าเว็บ
 const TEXT_SIZES = [62, 54, 46];
 const LINE = 1.7; // ระยะบรรทัด = ระยะห่างเส้นบรรทัด (ตรงกับ line-height ของ .ny-note-message)
 const INK = STICKER_COLOR;
@@ -252,7 +339,8 @@ export function wrapWish(text, measure, maxWidth) {
 function planNote(ctx, card, hasPhoto) {
   const fixed = TEXT_TOP + (hasPhoto ? PHOTO_H + 34 : 0) + 30 + FOOT_H;
   const measure = (value) => ctx.measureText(value).width;
-  let size = TEXT_SIZES[textStep(card.message)] + 2;
+  // ขนาดที่เลือกเองเทียบกับตัวอย่างการ์ด (กว้าง 320px) คูณราว 2.7 เท่ากับขนาดอัตโนมัติ
+  let size = (textPx(card.textSize) ? Math.round(textPx(card.textSize) * 2.7) : TEXT_SIZES[textStep(card.message)]) + 2;
   let lines = [];
   do {
     size -= 2;

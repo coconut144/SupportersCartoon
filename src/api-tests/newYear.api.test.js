@@ -106,7 +106,7 @@ test('คนอื่นได้แค่การ์ด ผู้โชคด�
       expect(Object.keys(body).sort()).toEqual(['card', 'won']);
       expect(body.won).toBe(false);
     }
-    expect(Object.keys(body.card).sort()).toEqual(['anonymous', 'color', 'id', 'message', 'name', 'sticker']);
+    expect(Object.keys(body.card).sort()).toEqual(['anonymous', 'color', 'id', 'message', 'name', 'sticker', 'textSize']);
   });
 });
 
@@ -186,7 +186,8 @@ test('ข้อมูลที่ไม่ผ่านการตรวจไ�
   expect(redis.db.has('newyear:order')).toBe(false);
   expect(blob.files.size).toBe(0);
   // ค่าสีหรือสติกเกอร์แปลก ๆ กลับเป็นค่าแรก และเก็บ <3 ไว้ตามที่พิมพ์
-  expect((await send(20, { color: 99, sticker: '1', message: 'รักน้อง <3' })).body.card).toMatchObject({ color: 0, sticker: 0, message: 'รักน้อง <3' });
+  expect((await send(20, { color: 99, sticker: '1', textSize: 9, message: 'รักน้อง <3' })).body.card).toMatchObject({ color: 0, sticker: 0, textSize: 0, message: 'รักน้อง <3' });
+  expect((await send(21, { textSize: 3 })).body.card.textSize).toBe(3);
 });
 
 test('บอร์ดแบ่งหน้า ใหม่สุดก่อน ไม่ส่งลำดับ เวลา หรือจำนวนรวม', async () => {
@@ -195,7 +196,7 @@ test('บอร์ดแบ่งหน้า ใหม่สุดก่อน 
   expect(Object.keys(first).sort()).toEqual(['cards', 'next', 'open']);
   expect(first.cards).toHaveLength(24);
   expect(first.cards[0].name).toBe('แฟน30');
-  first.cards.forEach((card) => expect(Object.keys(card).sort()).toEqual(['color', 'id', 'message', 'name', 'sticker']));
+  first.cards.forEach((card) => expect(Object.keys(card).sort()).toEqual(['color', 'id', 'message', 'name', 'sticker', 'textSize']));
   const second = (await board({ after: first.next })).body;
   expect(second.cards.map((card) => card.name)).toEqual(['แฟน6', 'แฟน5', 'แฟน4', 'แฟน3', 'แฟน2', 'แฟน1']);
   expect(second.next).toBeNull();
