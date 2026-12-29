@@ -55,15 +55,16 @@ async function readPublicPhoto(res, id) {
 
 // ผลของเครื่องนี้ คนทั่วไปได้แค่การ์ดกับ won: false ส่วนอื่นมีเฉพาะผู้โชคดี
 function resultFor(card, token, prize, config) {
+  const winner = lib.winnerOfCard(config, prize, card.id);
   const result = {
     card: { id: card.id, name: card.name || lib.ANONYMOUS_NAME, message: card.message, color: card.color, sticker: card.sticker, anonymous: card.anonymous },
-    won: prize.winner_id === card.id,
+    won: Boolean(winner),
   };
-  if (result.won) {
+  if (winner) {
     result.claimToken = lib.claimTokenOf(config.secret, token);
-    result.prize = config.prizeName;
-    result.opcName = prize.opc_name || '';
-    result.given = Boolean(prize.given_at);
+    result.prize = winner.prizeName;
+    result.opcName = prize[lib.winnerField(winner.seq, 'opc')] || '';
+    result.given = Boolean(prize[lib.winnerField(winner.seq, 'given')]);
   }
   return result;
 }
@@ -88,7 +89,7 @@ async function submit(req, res) {
 
   const config = lib.settings();
   // ขาดค่าใดค่าหนึ่งแล้วยังรับการ์ด ลำดับจะเดินไปโดยไม่มีผู้โชคดี จึงไม่รับจนกว่าจะตั้งครบ
-  if (!config.winnerSeq || !config.secret || !config.prizeName) throw lib.fail(503, 'ยังไม่เปิดรับการ์ด รออีกนิดนะ');
+  if (!config.winners || !config.secret) throw lib.fail(503, 'ยังไม่เปิดรับการ์ด รออีกนิดนะ');
 
   const [count, , existing, prizeRaw] = await lib.redis([
     ...lib.rateCommands(req, 'send'),
@@ -120,7 +121,7 @@ async function submit(req, res) {
   if (photo) card.photoPath = await lib.savePhoto(id, photo);
 
   const [[state, stored], latest] = await lib.redis([
-    lib.submitCommand(id, card, config.winnerSeq, lib.sha256(lib.claimTokenOf(config.secret, body.token))),
+    lib.submitCommand(id, card, config.winners, lib.sha256(lib.claimTokenOf(config.secret, body.token))),
     ['HGETALL', lib.keyOf('prize')],
   ]);
   // กดส่งซ้อนกันหรือเพิ่งปิดรับ: การ์ดใบนี้ไม่ได้ถูกบันทึก ลบรูปที่เพิ่งอัปโหลดทิ้ง

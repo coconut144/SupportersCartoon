@@ -1,12 +1,12 @@
 // Vercel Function: หลังบ้านของการ์ดอวยพรปีใหม่
 //   POST /api/admin/login { key }                    → { session } ใช้ได้ 12 ชั่วโมง ส่งกลับมาใน header Authorization ทุกคำขอ
-//   GET  /api/admin/overview                         → จำนวนการ์ด ผู้โชคดี และค่าที่ยังไม่ได้ตั้ง
+//   GET  /api/admin/overview                         → จำนวนการ์ด ผู้โชคดีทุกลำดับ และค่าที่ยังไม่ได้ตั้ง
 //   GET  /api/admin/wishes?after=<id>&pending=1      → การ์ดทั้งหมด หรือเฉพาะที่มีรูปรออนุมัติ
 //   GET  /api/admin/photo?id=<id>                    → รูปของการ์ด (รวมที่ยังไม่อนุมัติ)
 //   POST /api/admin/hide  { id, hidden }             → ซ่อน/แสดง (ลำดับไม่เปลี่ยน)
 //   POST /api/admin/photo { id, status }             → approved / rejected / pending
-//   POST /api/admin/given { given }                  → บันทึกว่ามอบแล้ว หรือยกเลิก
-//   POST /api/admin/forget {}                        → ลบชื่อ OPC (ได้หลังบันทึกว่ามอบแล้ว)
+//   POST /api/admin/given { seq, given }             → บันทึกว่ามอบรางวัลของลำดับนี้แล้ว หรือยกเลิก
+//   POST /api/admin/forget { seq }                   → ลบชื่อ OPC ของลำดับนี้ (ได้หลังบันทึกว่ามอบแล้ว)
 //   POST /api/admin/open  { open }                   → เปิด/ปิดรับการ์ด
 
 const lib = require('../_lib/newYear');
@@ -47,17 +47,25 @@ async function overview() {
   const config = lib.settings();
   const [prizeRaw, photosRaw] = await lib.redis([['HGETALL', lib.keyOf('prize')], ['HGETALL', lib.keyOf('photos')]]);
   const prize = lib.toObject(prizeRaw);
-  const [winner] = prize.winner_id ? await readCards([prize.winner_id]) : [];
+  const winners = config.winners || [];
+  const ids = winners.map(({ seq }) => prize[lib.winnerField(seq, 'id')]).filter(Boolean);
+  const cards = await readCards(ids);
   const missing = [];
-  if (!config.winnerSeq) missing.push('NEWYEAR_WINNER_SEQ');
-  if (!config.prizeName) missing.push('NEWYEAR_PRIZE_NAME');
+  if (!config.seqsOk) missing.push('NEWYEAR_WINNER_SEQ (ตัวเลข คั่นด้วย , ห้ามซ้ำ)');
+  if (!config.namesOk) missing.push('NEWYEAR_PRIZE_NAME (ชื่อเดียว หรือเท่าจำนวนลำดับ คั่นด้วย |)');
   if (!config.photos) missing.push('Vercel Blob (แนบรูปไม่ได้)');
   if (!config.turnstileSecret) missing.push('TURNSTILE_SECRET_KEY (ยังไม่กันบอท)');
   return {
     total: Number(prize.total || 0),
     open: prize.closed !== '1',
     pendingPhotos: Object.values(lib.toObject(photosRaw)).filter((status) => status === 'pending').length,
-    winner: winner ? { card: winner, opcName: prize.opc_name || '', givenAt: Number(prize.given_at) || null } : null,
+    winners: winners.map(({ seq, prizeName }) => ({
+      seq,
+      prizeName,
+      card: cards.find((card) => card.id === prize[lib.winnerField(seq, 'id')]) || null,
+      opcName: prize[lib.winnerField(seq, 'opc')] || '',
+      givenAt: Number(prize[lib.winnerField(seq, 'given')]) || null,
+    })),
     missing,
   };
 }
@@ -91,6 +99,16 @@ async function requireCard(id) {
   return { card, seq, photoStatus };
 }
 
+// ลำดับนี้ต้องเป็นลำดับที่ตั้งไว้และมีผู้โชคดีแล้ว คืนฟังก์ชันสร้างชื่อช่องของลำดับนั้น
+async function requireWinner(seq) {
+  const winner = (lib.settings().winners || []).find((item) => item.seq === seq);
+  if (!winner) throw lib.fail(400, 'ไม่พบรางวัลของลำดับนี้');
+  const field = (name) => lib.winnerField(winner.seq, name);
+  const [winnerId] = await lib.redis([['HGET', lib.keyOf('prize'), field('id')]]);
+  if (!winnerId) throw lib.fail(409, 'ยังไม่มีผู้โชคดี');
+  return field;
+}
+
 const actions = {
   'GET overview': async () => overview(),
   'GET wishes': async (req) => listCards(req.query || {}),
@@ -114,16 +132,16 @@ const actions = {
     return { id: card.id, photoStatus: status };
   },
   'POST given': async (req) => {
-    const { given } = lib.readBody(req);
-    const [winnerId] = await lib.redis([['HGET', lib.keyOf('prize'), 'winner_id']]);
-    if (!winnerId) throw lib.fail(409, 'ยังไม่มีผู้โชคดี');
-    await lib.redis([given ? ['HSET', lib.keyOf('prize'), 'given_at', Date.now()] : ['HDEL', lib.keyOf('prize'), 'given_at']]);
+    const { seq, given } = lib.readBody(req);
+    const field = await requireWinner(seq);
+    await lib.redis([given ? ['HSET', lib.keyOf('prize'), field('given'), Date.now()] : ['HDEL', lib.keyOf('prize'), field('given')]]);
     return overview();
   },
-  'POST forget': async () => {
-    const [givenAt] = await lib.redis([['HGET', lib.keyOf('prize'), 'given_at']]);
+  'POST forget': async (req) => {
+    const field = await requireWinner(lib.readBody(req).seq);
+    const [givenAt] = await lib.redis([['HGET', lib.keyOf('prize'), field('given')]]);
     if (!givenAt) throw lib.fail(409, 'บันทึกว่ามอบแล้วก่อน จึงลบชื่อ OPC ได้');
-    await lib.redis([['HDEL', lib.keyOf('prize'), 'opc_name']]);
+    await lib.redis([['HDEL', lib.keyOf('prize'), field('opc')]]);
     return overview();
   },
   'POST open': async (req) => {

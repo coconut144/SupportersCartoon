@@ -107,31 +107,37 @@ function CardRow({ card, token, onAct }) {
   );
 }
 
+// ผู้โชคดี 1 ลำดับ: ยังไม่มีคนได้ก็บอกว่ารอการ์ดใบที่เท่าไร
 function WinnerPanel({ winner, onAct }) {
-  if (!winner) return <p>ยังไม่มีผู้โชคดี</p>;
-  const { card, opcName, givenAt } = winner;
+  const { seq, prizeName, card, opcName, givenAt } = winner;
   return (
-    <>
-      <p className="ny-admin-big">{opcName || (givenAt ? 'ลบชื่อ OPC แล้ว' : 'ยังไม่ได้กรอกชื่อ OPC')}</p>
-      <p>การ์ดลำดับที่ {card.seq} · <strong>{card.name}</strong><br />{card.message}</p>
-      <p className="ny-hint">
-        {givenAt ? `มอบแล้วเมื่อ ${thaiTime(givenAt)}` : `ส่งการ์ดเมื่อ ${thaiTime(card.createdAt)} · เทียบชื่อ OPC กับคนที่ทักมาก่อนมอบ`}
-      </p>
-      <div className="ny-admin-actions">
-        <button type="button" className={`game-btn${givenAt ? ' game-btn-secondary' : ''}`} onClick={() => onAct('given', { given: !givenAt })}>
-          {givenAt ? 'ยกเลิกการบันทึก' : 'บันทึกว่ามอบแล้ว'}
-        </button>
-        {givenAt && opcName && (
-          <button
-            type="button"
-            className="game-btn game-btn-secondary"
-            onClick={() => { if (window.confirm('ลบชื่อ OPC ออกจากระบบ? ลบแล้วเอาคืนไม่ได้')) onAct('forget', {}); }}
-          >
-            ลบชื่อ OPC
-          </button>
-        )}
-      </div>
-    </>
+    <div className="sheet">
+      <h2>ผู้โชคดีคนที่ {seq}</h2>
+      <p className="ny-hint">{prizeName}</p>
+      {!card ? <p>ยังไม่มีผู้โชคดี รอการ์ดใบที่ {seq}</p> : (
+        <>
+          <p className="ny-admin-big">{opcName || (givenAt ? 'ไม่มีชื่อ OPC' : 'ยังไม่ได้กรอกชื่อ OPC')}</p>
+          <p><strong>{card.name}</strong><br />{card.message}</p>
+          <p className="ny-hint">
+            {givenAt ? `มอบแล้วเมื่อ ${thaiTime(givenAt)}` : `ส่งการ์ดเมื่อ ${thaiTime(card.createdAt)} · เทียบชื่อ OPC กับคนที่ทักมาก่อนมอบ`}
+          </p>
+          <div className="ny-admin-actions">
+            <button type="button" className={`game-btn${givenAt ? ' game-btn-secondary' : ''}`} onClick={() => onAct('given', { seq, given: !givenAt })}>
+              {givenAt ? 'ยกเลิกการบันทึก' : 'บันทึกว่ามอบแล้ว'}
+            </button>
+            {givenAt && opcName && (
+              <button
+                type="button"
+                className="game-btn game-btn-secondary"
+                onClick={() => { if (window.confirm('ลบชื่อ OPC ออกจากระบบ? ลบแล้วเอาคืนไม่ได้')) onAct('forget', { seq }); }}
+              >
+                ลบชื่อ OPC
+              </button>
+            )}
+          </div>
+        </>
+      )}
+    </div>
   );
 }
 
@@ -214,10 +220,7 @@ function NewYearAdmin() {
                 <button type="button" className="game-btn game-btn-secondary" onClick={() => changeToken('')}>ออกจากหลังบ้าน</button>
               </div>
             </div>
-            <div className="sheet">
-              <h2>ผู้โชคดี</h2>
-              <WinnerPanel winner={overview.winner} onAct={act} />
-            </div>
+            {overview.winners.map((winner) => <WinnerPanel key={winner.seq} winner={winner} onAct={act} />)}
           </div>
 
           <div className="sheet ny-admin-list">

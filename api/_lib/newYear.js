@@ -5,7 +5,7 @@
 //   <prefix>:order   sorted set  id ทุกใบ คะแนน = ลำดับที่ส่ง
 //   <prefix>:board   sorted set  เฉพาะใบที่แสดงบนบอร์ด (ซ่อน = เอาออกจากชุดนี้ ลำดับใน order ไม่เปลี่ยน)
 //   <prefix>:photos  hash        id → pending / approved / rejected (เฉพาะใบที่แนบรูป)
-//   <prefix>:prize   hash        total, winner_seq, winner_id, claim_hash, opc_name, given_at, closed
+//   <prefix>:prize   hash        total, closed และของผู้โชคดีแต่ละลำดับ w:<ลำดับ>:id, w:<ลำดับ>:claim, w:<ลำดับ>:opc, w:<ลำดับ>:given
 //
 // ค่าลับอยู่ใน environment variables ของ Vercel เท่านั้น ห้ามเขียนค่าจริงลงในโค้ด เทสต์ หรือ README (repo นี้เปิดสาธารณะ)
 
@@ -25,11 +25,32 @@ const fail = (status, message) => Object.assign(new Error(message), { status, ex
 
 // ================== ค่าตั้งต้นจาก env ==================
 
-function settings() {
-  const winnerSeq = Number(process.env.NEWYEAR_WINNER_SEQ);
+// ผู้โชคดีได้หลายคน: NEWYEAR_WINNER_SEQ คั่นลำดับด้วย , และ NEWYEAR_PRIZE_NAME คั่นชื่อรางวัลด้วย | เรียงตามลำดับ
+// ใส่ชื่อรางวัลชื่อเดียวได้ถ้าทุกคนได้ของเหมือนกัน ตั้งผิดรูปแบบ = ถือว่ายังไม่ได้ตั้ง (ไม่รับการ์ด)
+function readSeqs(raw) {
+  const parts = String(raw || '').split(',').map((part) => part.trim()).filter(Boolean);
+  const seqs = parts.map((part) => (/^\d+$/.test(part) ? Number(part) : NaN));
+  if (!seqs.length || seqs.some((seq) => !Number.isSafeInteger(seq) || seq <= 0) || new Set(seqs).size !== seqs.length) return null;
+  return seqs;
+}
+
+function readWinners(seqRaw, nameRaw) {
+  const seqs = readSeqs(seqRaw);
+  const names = String(nameRaw || '').split('|').map((name) => name.trim()).filter(Boolean);
+  const namesFit = names.length === 1 || (seqs && names.length === seqs.length);
   return {
-    winnerSeq: Number.isInteger(winnerSeq) && winnerSeq > 0 ? winnerSeq : null,
-    prizeName: process.env.NEWYEAR_PRIZE_NAME || null,
+    seqs,
+    names: names.length && namesFit ? names : null,
+    winners: seqs && names.length && namesFit ? seqs.map((seq, i) => ({ seq, prizeName: names.length === 1 ? names[0] : names[i] })) : null,
+  };
+}
+
+function settings() {
+  const { seqs, names, winners } = readWinners(process.env.NEWYEAR_WINNER_SEQ, process.env.NEWYEAR_PRIZE_NAME);
+  return {
+    winners,
+    seqsOk: Boolean(seqs),
+    namesOk: Boolean(names),
     secret: process.env.NEWYEAR_SECRET || null,
     adminKey: process.env.NEWYEAR_ADMIN_KEY || null,
     turnstileSecret: process.env.TURNSTILE_SECRET_KEY || null,
@@ -65,7 +86,7 @@ async function redis(commands) {
 //       [2, '']        ปิดรับแล้ว
 const SUBMIT_SCRIPT = `
 local cards, order, board, photos, prize = KEYS[1], KEYS[2], KEYS[3], KEYS[4], KEYS[5]
-local id, card, target, claimHash, hasPhoto = ARGV[1], ARGV[2], tonumber(ARGV[3]), ARGV[4], ARGV[5]
+local id, card, targets, claimHash, hasPhoto = ARGV[1], ARGV[2], ARGV[3], ARGV[4], ARGV[5]
 local existing = redis.call('HGET', cards, id)
 if existing then return {0, existing} end
 if redis.call('HGET', prize, 'closed') == '1' then return {2, ''} end
@@ -74,17 +95,25 @@ redis.call('HSET', cards, id, card)
 redis.call('ZADD', order, seq, id)
 redis.call('ZADD', board, seq, id)
 if hasPhoto == '1' then redis.call('HSET', photos, id, 'pending') end
-if seq == target and redis.call('HSETNX', prize, 'winner_id', id) == 1 then
-  redis.call('HSET', prize, 'winner_seq', seq, 'claim_hash', claimHash)
+for target in string.gmatch(targets, '%d+') do
+  if tonumber(target) == seq and redis.call('HSETNX', prize, 'w:' .. target .. ':id', id) == 1 then
+    redis.call('HSET', prize, 'w:' .. target .. ':claim', claimHash)
+  end
 end
 return {1, card}
 `;
 
-const submitCommand = (id, card, winnerSeq, claimHash) => [
+const submitCommand = (id, card, winners, claimHash) => [
   'EVAL', SUBMIT_SCRIPT, 5,
   keyOf('cards'), keyOf('order'), keyOf('board'), keyOf('photos'), keyOf('prize'),
-  id, JSON.stringify(card), winnerSeq, claimHash, card.photoPath ? '1' : '0',
+  id, JSON.stringify(card), winners.map((winner) => winner.seq).join(','), claimHash, card.photoPath ? '1' : '0',
 ];
+
+// ช่องของผู้โชคดีแต่ละลำดับใน <prefix>:prize
+const winnerField = (seq, name) => `w:${seq}:${name}`;
+
+// ผู้โชคดีที่ได้การ์ดใบนี้ (ดูจากลำดับที่ตั้งไว้ตอนนี้) หรือ null
+const winnerOfCard = (config, prize, cardId) => (config.winners || []).find((winner) => prize[winnerField(winner.seq, 'id')] === cardId) || null;
 
 // ผล HGETALL จาก Upstash REST เป็นอาร์เรย์แบน [field, value, ...]
 function toObject(flat) {
@@ -240,7 +269,7 @@ const withErrors = (run) => async (req, res) => {
 
 module.exports = {
   NAME_MAX, MESSAGE_MAX, OPC_NAME_MAX, COLOR_COUNT, STICKER_COUNT, ANONYMOUS_NAME, SUBMIT_SCRIPT,
-  fail, settings, keyOf, redis, submitCommand, toObject, parseCard, rateCommands, ipOf,
+  fail, settings, readWinners, keyOf, redis, submitCommand, winnerField, winnerOfCard, toObject, parseCard, rateCommands, ipOf,
   sha256, sameText, cardIdOf, claimTokenOf, createAdminSession, isAdminSession,
   requireText, tidy, readPhoto, jpegSize, pickIndex, readBody, savePhoto, deletePhoto, sendPhoto, withErrors,
 };

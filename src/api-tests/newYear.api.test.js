@@ -21,8 +21,10 @@ const admin = require('../../api/admin/[action]');
 const lib = require('../../api/_lib/newYear');
 const client = require('../game/newYear');
 
-const LUCKY = 4;
-const PRIZE = 'ของรางวัลทดสอบ';
+const LUCKY = 4;          // ผู้โชคดีคนแรก
+const SECOND = 7;         // ผู้โชคดีคนที่สอง
+const PRIZE = 'ของรางวัลทดสอบ ก';
+const PRIZE_2 = 'ของรางวัลทดสอบ ข';
 const ADMIN_KEY = 'test-admin-key';
 let redis;
 let turnstileOk;
@@ -68,7 +70,7 @@ const jpeg = (width, height) => {
 
 beforeEach(() => {
   Object.assign(process.env, {
-    KV_REST_API_URL: 'https://redis.example', KV_REST_API_TOKEN: 't', NEWYEAR_WINNER_SEQ: String(LUCKY), NEWYEAR_PRIZE_NAME: PRIZE,
+    KV_REST_API_URL: 'https://redis.example', KV_REST_API_TOKEN: 't', NEWYEAR_WINNER_SEQ: `${LUCKY}, ${SECOND}`, NEWYEAR_PRIZE_NAME: `${PRIZE} | ${PRIZE_2}`,
     NEWYEAR_SECRET: 'test-secret', NEWYEAR_ADMIN_KEY: ADMIN_KEY, BLOB_READ_WRITE_TOKEN: 'b',
   });
   delete process.env.TURNSTILE_SECRET_KEY;
@@ -92,12 +94,13 @@ test('ตัวเลือกฝั่งหน้าเว็บกับ serv
     .toEqual([lib.NAME_MAX, lib.MESSAGE_MAX, lib.OPC_NAME_MAX, lib.ANONYMOUS_NAME]);
 });
 
-test('คนก่อนและหลังผู้โชคดีได้แค่การ์ด ผู้โชคดีได้ข้อมูลรางวัล', async () => {
-  const results = await sendMany(1, LUCKY + 1);
+test('คนอื่นได้แค่การ์ด ผู้โชคดีแต่ละลำดับได้รางวัลของลำดับตัวเอง', async () => {
+  const prizes = { [LUCKY]: PRIZE, [SECOND]: PRIZE_2 };
+  const results = await sendMany(1, SECOND + 1);
   results.forEach(({ statusCode, body }, i) => {
     expect(statusCode).toBe(200);
-    if (i === LUCKY - 1) {
-      expect(body).toMatchObject({ won: true, prize: PRIZE, opcName: '', given: false });
+    if (prizes[i + 1]) {
+      expect(body).toMatchObject({ won: true, prize: prizes[i + 1], opcName: '', given: false });
       expect(body.claimToken).toMatch(/^[0-9a-f]{64}$/);
     } else {
       expect(Object.keys(body).sort()).toEqual(['card', 'won']);
@@ -107,10 +110,10 @@ test('คนก่อนและหลังผู้โชคดีได้�
   });
 });
 
-test('ส่งพร้อมกัน 20 เครื่อง ได้ผู้โชคดีคนเดียวและลำดับไม่ซ้ำ', async () => {
+test('ส่งพร้อมกัน 20 เครื่อง ได้ผู้โชคดีลำดับละคนและลำดับไม่ซ้ำ', async () => {
   const results = await Promise.all(Array.from({ length: 20 }, (_, i) => send(i + 1)));
   expect(results.every((r) => r.statusCode === 200)).toBe(true);
-  expect(results.filter((r) => r.body.won)).toHaveLength(1);
+  expect(results.filter((r) => r.body.won).map((r) => r.body.prize).sort()).toEqual([PRIZE, PRIZE_2]);
   const seqs = [...redis.db.get('newyear:order').values()].sort((a, b) => a - b);
   expect(seqs).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
 });
@@ -139,12 +142,29 @@ test('ชื่อ OPC บันทึกได้เฉพาะโทเค็
   for (const body of [{ opcName: 'ก' }, { claimToken: 'x'.repeat(64), opcName: 'ก' }, { claimToken: [claimToken], opcName: 'ก' }]) {
     expect((await saveContact(body)).statusCode).toBe(403);
   }
-  expect(redis.db.get('newyear:prize').has('opc_name')).toBe(false);
+  expect(redis.db.get('newyear:prize').has(`w:${LUCKY}:opc`)).toBe(false);
   expect((await saveContact({ claimToken, opcName: '  ' })).statusCode).toBe(400);
   expect((await saveContact({ claimToken, opcName: 'ก'.repeat(61) })).statusCode).toBe(400);
   expect((await saveContact({ claimToken, opcName: ' มะปราง ' })).body).toEqual({ opcName: 'มะปราง' });
   expect((await saveContact({ claimToken, opcName: 'มะปราง 2' })).body).toEqual({ opcName: 'มะปราง 2' });
   expect(JSON.stringify([...redis.db.get('newyear:prize')])).not.toContain(claimToken);
+});
+
+test('ผู้โชคดีแต่ละคนแก้ได้แค่ชื่อ OPC ของตัวเอง', async () => {
+  const results = await sendMany(1, SECOND);
+  const first = results[LUCKY - 1].body.claimToken;
+  const second = results[SECOND - 1].body.claimToken;
+  expect(first).not.toBe(second);
+  await saveContact({ claimToken: first, opcName: 'คนแรก' });
+  await saveContact({ claimToken: second, opcName: 'คนที่สอง' });
+  const prize = redis.db.get('newyear:prize');
+  expect([prize.get(`w:${LUCKY}:opc`), prize.get(`w:${SECOND}:opc`)]).toEqual(['คนแรก', 'คนที่สอง']);
+  expect((await mine(SECOND)).body).toMatchObject({ prize: PRIZE_2, opcName: 'คนที่สอง' });
+
+  const session = await login();
+  await asAdmin(session, 'POST', 'given', { body: { seq: LUCKY, given: true } });
+  expect((await saveContact({ claimToken: first, opcName: 'แก้' })).statusCode).toBe(409);
+  expect((await saveContact({ claimToken: second, opcName: 'แก้ได้' })).statusCode).toBe(200); // คนที่สองยังไม่ได้มอบ
 });
 
 test('ไม่ระบุตัวตน: ไม่มีชื่อในคำขอ ฐานข้อมูล และบอร์ด', async () => {
@@ -227,19 +247,31 @@ test('หลังบ้าน: เดารหัสถี่เกินไป
   expect((await attempt()).statusCode).toBe(429);
 });
 
-test('หลังบ้าน: ดูผู้โชคดี บันทึกว่ามอบแล้ว ยกเลิกได้ และลบชื่อ OPC หลังมอบ', async () => {
+test('หลังบ้าน: ดูผู้โชคดีทุกลำดับ บันทึกว่ามอบแล้ว ยกเลิกได้ และลบชื่อ OPC หลังมอบ', async () => {
   const session = await login();
-  expect((await asAdmin(session, 'GET', 'overview')).body).toMatchObject({ total: 0, open: true, winner: null });
-  expect((await asAdmin(session, 'POST', 'given', { body: { given: true } })).statusCode).toBe(409);
+  const empty = (await asAdmin(session, 'GET', 'overview')).body;
+  expect(empty).toMatchObject({ total: 0, open: true, missing: expect.not.arrayContaining([expect.stringMatching(/NEWYEAR/)]) });
+  expect(empty.winners).toEqual([
+    { seq: LUCKY, prizeName: PRIZE, card: null, opcName: '', givenAt: null },
+    { seq: SECOND, prizeName: PRIZE_2, card: null, opcName: '', givenAt: null },
+  ]);
+  expect((await asAdmin(session, 'POST', 'given', { body: { seq: LUCKY, given: true } })).statusCode).toBe(409);
+  expect((await asAdmin(session, 'POST', 'given', { body: { seq: 99, given: true } })).statusCode).toBe(400);
+  expect((await asAdmin(session, 'POST', 'given', { body: { seq: String(LUCKY), given: true } })).statusCode).toBe(400);
+
   const { claimToken } = (await sendMany(1, LUCKY))[LUCKY - 1].body;
   await saveContact({ claimToken, opcName: 'มะปราง' });
-  expect((await asAdmin(session, 'GET', 'overview')).body).toMatchObject({ total: LUCKY, winner: { opcName: 'มะปราง', givenAt: null, card: { seq: LUCKY } } });
-  expect((await asAdmin(session, 'POST', 'forget', { body: {} })).statusCode).toBe(409);
-  expect((await asAdmin(session, 'POST', 'given', { body: { given: true } })).body.winner.givenAt).toBeGreaterThan(0);
+  const winnerOf = (body) => body.winners.find((winner) => winner.seq === LUCKY);
+  const overview = (await asAdmin(session, 'GET', 'overview')).body;
+  expect(overview.total).toBe(LUCKY);
+  expect(winnerOf(overview)).toMatchObject({ opcName: 'มะปราง', givenAt: null, card: { seq: LUCKY } });
+  expect(overview.winners[1].card).toBeNull();
+  expect((await asAdmin(session, 'POST', 'forget', { body: { seq: LUCKY } })).statusCode).toBe(409);
+  expect(winnerOf((await asAdmin(session, 'POST', 'given', { body: { seq: LUCKY, given: true } })).body).givenAt).toBeGreaterThan(0);
   expect((await saveContact({ claimToken, opcName: 'แก้ทีหลัง' })).statusCode).toBe(409);
-  expect((await asAdmin(session, 'POST', 'given', { body: { given: false } })).body.winner).toMatchObject({ opcName: 'มะปราง', givenAt: null });
-  await asAdmin(session, 'POST', 'given', { body: { given: true } });
-  expect((await asAdmin(session, 'POST', 'forget', { body: {} })).body.winner.opcName).toBe('');
+  expect(winnerOf((await asAdmin(session, 'POST', 'given', { body: { seq: LUCKY, given: false } })).body)).toMatchObject({ opcName: 'มะปราง', givenAt: null });
+  await asAdmin(session, 'POST', 'given', { body: { seq: LUCKY, given: true } });
+  expect(winnerOf((await asAdmin(session, 'POST', 'forget', { body: { seq: LUCKY } })).body).opcName).toBe('');
 });
 
 test('ปิดรับการ์ดแล้วส่งใหม่ไม่ได้ แต่คนที่ส่งแล้วยังเห็นผลเดิม', async () => {
@@ -253,15 +285,39 @@ test('ปิดรับการ์ดแล้วส่งใหม่ไม�
   expect((await send(2)).statusCode).toBe(200);
 });
 
-test('ตั้งค่าไม่ครบไม่รับการ์ด และไม่บอกคนนอกว่าขาดอะไร', async () => {
-  for (const name of ['NEWYEAR_WINNER_SEQ', 'NEWYEAR_PRIZE_NAME', 'NEWYEAR_SECRET']) {
+test('ตั้งค่าไม่ครบหรือผิดรูปแบบไม่รับการ์ด และไม่บอกคนนอกว่าขาดอะไร', async () => {
+  const broken = [
+    ['NEWYEAR_WINNER_SEQ', undefined], ['NEWYEAR_PRIZE_NAME', undefined], ['NEWYEAR_SECRET', undefined],
+    ['NEWYEAR_WINNER_SEQ', '4, 4'], ['NEWYEAR_WINNER_SEQ', '4, x'], ['NEWYEAR_WINNER_SEQ', '0'], ['NEWYEAR_WINNER_SEQ', '4.5'],
+    ['NEWYEAR_PRIZE_NAME', 'ก | ข | ค'], ['NEWYEAR_PRIZE_NAME', ' | '],
+  ];
+  for (const [name, value] of broken) {
     const saved = process.env[name];
-    delete process.env[name];
+    if (value === undefined) delete process.env[name];
+    else process.env[name] = value;
     const res = await send(1);
     expect(res.statusCode).toBe(503);
     expect(res.body.error).toBe('ยังไม่เปิดรับการ์ด รออีกนิดนะ');
     process.env[name] = saved;
   }
+  expect(redis.db.has('newyear:order')).toBe(false);
+});
+
+test('อ่านลำดับกับชื่อรางวัล: คนเดียว หลายคนรางวัลเดียวกัน หรือคนละรางวัล', () => {
+  expect(lib.readWinners('3', 'ก').winners).toEqual([{ seq: 3, prizeName: 'ก' }]);
+  expect(lib.readWinners(' 3 , 8 ', 'ก').winners).toEqual([{ seq: 3, prizeName: 'ก' }, { seq: 8, prizeName: 'ก' }]);
+  expect(lib.readWinners('3,8', 'ก (ข) | ค').winners).toEqual([{ seq: 3, prizeName: 'ก (ข)' }, { seq: 8, prizeName: 'ค' }]);
+  expect(lib.readWinners('3,8', 'ก | ข | ค')).toMatchObject({ seqs: [3, 8], names: null, winners: null });
+  expect(lib.readWinners('', 'ก')).toMatchObject({ seqs: null, winners: null });
+});
+
+test('หลังบ้านบอกว่าตั้งค่าผู้โชคดีผิดตรงไหน', async () => {
+  process.env.NEWYEAR_PRIZE_NAME = 'ก | ข | ค';
+  const session = await login();
+  const { missing, winners } = (await asAdmin(session, 'GET', 'overview')).body;
+  expect(missing.some((item) => item.startsWith('NEWYEAR_PRIZE_NAME'))).toBe(true);
+  expect(missing.some((item) => item.startsWith('NEWYEAR_WINNER_SEQ'))).toBe(false);
+  expect(winners).toEqual([]);
 });
 
 test('Turnstile: ตรวจเมื่อตั้งคีย์ไว้ ลองส่งซ้ำของเดิมไม่ต้องตรวจใหม่', async () => {

@@ -142,18 +142,34 @@ test('หน้ากิจกรรมแสดงงานจากไฟล�
 });
 
 test('ปุ่มตารางกิจกรรมบนตั๋วเปิดหน้าใหม่ของงาน ไม่ฝังตารางไว้ในหน้า Events', () => {
-  window.history.pushState({}, '', '/event');
-  render(<App />);
-  expect(screen.queryByLabelText('สรุปแผน')).not.toBeInTheDocument();
-  const link = screen.getByRole('link', { name: 'ตารางกิจกรรม' });
-  expect(link).toHaveAttribute('href', '/event/santy-factory-2026');
+  // ปุ่มนี้ขึ้นเฉพาะงานที่ยังไม่จบ และรายการงานแบ่งตามวันที่ตอนโหลดหน้า
+  // จึงตั้งนาฬิกาเป็นวันแรกของงานแล้วโหลดหน้าใหม่ เทสต์จะได้ไม่พังเมื่องานจบไปแล้ว
+  const planned = events.find((event) => event.plan);
+  let page;
+  jest.useFakeTimers('modern');
+  jest.setSystemTime(new Date(`${planned.date}T12:00:00`));
+  jest.isolateModules(() => {
+    page = { ...require('@testing-library/react/pure'), App: require('./App').default, React: require('react') };
+  });
+  jest.useRealTimers();
+  const { render, screen, fireEvent, App: FreshApp, React } = page; // ชุดที่โหลดใหม่ตามวันที่ที่ตั้งไว้
 
-  fireEvent.click(link);
-  expect(window.location.pathname).toBe('/event/santy-factory-2026');
-  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('ตารางกิจกรรม');
-  expect(screen.getByText('BNK48 & CGM48 Santy Factory')).toBeInTheDocument();
-  expect(screen.getByLabelText('สรุปแผน')).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: '← Events' })).toHaveAttribute('href', '/event');
+  window.history.pushState({}, '', '/event');
+  render(React.createElement(FreshApp));
+  try {
+    expect(screen.queryByLabelText('สรุปแผน')).not.toBeInTheDocument();
+    const link = screen.getByRole('link', { name: 'ตารางกิจกรรม' });
+    expect(link).toHaveAttribute('href', `/event/${planned.plan.id}`);
+
+    fireEvent.click(link);
+    expect(window.location.pathname).toBe(`/event/${planned.plan.id}`);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('ตารางกิจกรรม');
+    expect(screen.getByText(planned.title)).toBeInTheDocument();
+    expect(screen.getByLabelText('สรุปแผน')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '← Events' })).toHaveAttribute('href', '/event');
+  } finally {
+    page.cleanup();
+  }
 });
 
 test('เปลี่ยนหน้าจากเมนูแล้วเริ่มที่บนสุด แต่กดย้อนกลับไม่บังคับขึ้นบนสุด', () => {

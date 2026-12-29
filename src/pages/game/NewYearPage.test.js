@@ -189,7 +189,10 @@ test('หลังบ้าน: ใส่รหัสแล้วเห็นข
   routes['POST /api/admin/login'] = { session: 'token' };
   routes['GET /api/admin/overview'] = {
     total: 12, open: true, pendingPhotos: 0, missing: [],
-    winner: { card: { ...CARD, seq: 7, createdAt: 0 }, opcName: 'มะปราง', givenAt: null },
+    winners: [
+      { seq: 7, prizeName: 'รางวัลทดสอบ ก', card: { ...CARD, seq: 7, createdAt: 0 }, opcName: 'มะปราง', givenAt: null },
+      { seq: 30, prizeName: 'รางวัลทดสอบ ข', card: null, opcName: '', givenAt: null },
+    ],
   };
   routes['GET /api/admin/wishes'] = { cards: [{ ...CARD, seq: 12, createdAt: 0, hidden: false, photoStatus: 'none' }], next: null };
   routes['POST /api/admin/hide'] = { id: 'mine', hidden: true };
@@ -199,6 +202,13 @@ test('หลังบ้าน: ใส่รหัสแล้วเห็นข
   press('เข้าสู่ระบบ');
   expect(await screen.findByText('มะปราง')).toBeInTheDocument();
   expect(calls.find((c) => c.key === 'GET /api/admin/overview').headers.Authorization).toBe('Bearer token');
+  // ผู้โชคดีแต่ละลำดับมีกล่องของตัวเอง ลำดับที่ยังไม่มีคนได้บอกว่ารอใบที่เท่าไร
+  expect(screen.getByRole('heading', { name: 'ผู้โชคดีคนที่ 7' })).toBeInTheDocument();
+  expect(screen.getByText('รางวัลทดสอบ ข')).toBeInTheDocument();
+  expect(screen.getByText('ยังไม่มีผู้โชคดี รอการ์ดใบที่ 30')).toBeInTheDocument();
+  routes['POST /api/admin/given'] = routes['GET /api/admin/overview'];
+  press('บันทึกว่ามอบแล้ว');
+  await waitFor(() => expect(calls.find((c) => c.key === 'POST /api/admin/given')?.body).toEqual({ seq: 7, given: true }));
   press('ซ่อนการ์ด');
   expect(await screen.findByRole('button', { name: 'แสดงการ์ด' })).toBeInTheDocument();
   expect(JSON.stringify([{ ...window.localStorage }, { ...window.sessionStorage }])).not.toContain('my-secret-key');
