@@ -9,7 +9,7 @@ import {
   fetchBoard, fetchMine, buildSubmission, sendCard, preparePhoto, cropPhoto, zoomCrop,
 } from '../../game/newYear';
 import { Picker } from './HeartPage';
-import { NoteCard, StickerIcon, ThanksDialog, PrizeDialog, MailAnimation, prefersMotion, useTurnstile } from './NewYearParts';
+import { NoteCard, StickerIcon, ThanksDialog, PrizeDialog, MailAnimation, WinterFriends, prefersMotion, useTurnstile } from './NewYearParts';
 
 const COLOR_OPTIONS = COLORS.map((color, index) => ({ value: index, name: color.label, style: { background: color.bg } }));
 const SIZE_OPTIONS = TEXT_SIZES_CHOICES.map((px, index) => (px
@@ -101,6 +101,7 @@ function CardForm({ onSent }) {
     <div className="ny-studio">
       <form className="sheet ny-form" aria-label="ทำการ์ดอวยพร" onSubmit={(event) => { event.preventDefault(); send(false); }} noValidate>
         <span className="tape tape-center" aria-hidden="true" />
+        <WinterFriends />
 
         <div className="cert-field">
           <label htmlFor="ny-name">ชื่อเล่น</label>
@@ -110,7 +111,6 @@ function CardForm({ onSent }) {
             type="text"
             value={draft.name}
             maxLength={NAME_MAX}
-            placeholder="เช่น มะปราง"
             autoComplete="nickname"
             onChange={(event) => update('name')(event.target.value)}
           />
@@ -124,7 +124,6 @@ function CardForm({ onSent }) {
             value={draft.message}
             maxLength={MESSAGE_MAX}
             rows={4}
-            placeholder="ปีใหม่นี้ขอให้…"
             aria-describedby="ny-count"
             onChange={(event) => update('message')(event.target.value)}
           />
@@ -198,7 +197,7 @@ function MyCards({ list, onShowCard, onShowPrize }) {
       <div className="ny-mine-text">
         {winners.length > 0 && <h2>คุณคือผู้โชคดี!</h2>}
         {winners.length > 0 && <p>{waiting ? 'อย่าลืมใส่ชื่อ OPC ให้แอดมินนะ' : 'ทักแอดมินใน OPC เพื่อรับรางวัลได้เลย'}</p>}
-        <p>ส่งการ์ดไปแล้ว <strong>{list.length}</strong> ใบ ขอบคุณนะ เขียนเพิ่มได้อีกเรื่อย ๆ</p>
+        <p>ส่งการ์ดไปแล้ว <strong>{list.length}</strong> ใบ ขอบคุณนะ</p>
       </div>
       <div className="ny-mine-actions">
         {winners.map((entry, i) => (
@@ -320,7 +319,7 @@ function NewYearPage() {
       <Link to="/game" className="hand-link game-back">← เกมทั้งหมด</Link>
       <header className="heart-hero">
         <p className="heart-kicker ny-kicker">HAPPY NEW YEAR 2027</p>
-        <h1 className="page-title">อวยพรปีใหม่</h1>
+        <h1 className="page-title ny-title">อวยพรปีใหม่</h1>
       </header>
 
       {sent.length > 0 && (

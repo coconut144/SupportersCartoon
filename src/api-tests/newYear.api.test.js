@@ -188,6 +188,8 @@ test('ข้อมูลที่ไม่ผ่านการตรวจไ�
   // ค่าสีหรือสติกเกอร์แปลก ๆ กลับเป็นค่าแรก และเก็บ <3 ไว้ตามที่พิมพ์
   expect((await send(20, { color: 99, sticker: '1', textSize: 9, message: 'รักน้อง <3' })).body.card).toMatchObject({ color: 0, sticker: 0, textSize: 0, message: 'รักน้อง <3' });
   expect((await send(21, { textSize: 3 })).body.card.textSize).toBe(3);
+  // กระดาษสีขาว (สีสุดท้าย) ส่งได้
+  expect((await send(22, { color: client.COLORS.length - 1 })).body.card.color).toBe(4);
 });
 
 test('บอร์ดแบ่งหน้า ใหม่สุดก่อน ไม่ส่งลำดับ เวลา หรือจำนวนรวม', async () => {
@@ -252,6 +254,8 @@ test('หลังบ้าน: ดูผู้โชคดีทุกลำด
   const session = await login();
   const empty = (await asAdmin(session, 'GET', 'overview')).body;
   expect(empty).toMatchObject({ total: 0, open: true, missing: expect.not.arrayContaining([expect.stringMatching(/NEWYEAR/)]) });
+  // Turnstile ไม่บังคับ: ไม่ตั้งก็ไม่ขึ้นเตือนในหน้าแอดมิน
+  expect(empty.missing.some((item) => /TURNSTILE/.test(item))).toBe(false);
   expect(empty.winners).toEqual([
     { seq: LUCKY, prizeName: PRIZE, card: null, opcName: '', givenAt: null },
     { seq: SECOND, prizeName: PRIZE_2, card: null, opcName: '', givenAt: null },

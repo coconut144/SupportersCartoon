@@ -55,7 +55,7 @@ async function overview() {
   if (!config.seqsOk) missing.push('NEWYEAR_WINNER_SEQ (ตัวเลข คั่นด้วย , ห้ามซ้ำ)');
   if (!config.namesOk) missing.push('NEWYEAR_PRIZE_NAME (ชื่อเดียว หรือเท่าจำนวนลำดับ คั่นด้วย |)');
   if (!config.photos) missing.push('Vercel Blob (แนบรูปไม่ได้)');
-  if (!config.turnstileSecret) missing.push('TURNSTILE_SECRET_KEY (ยังไม่กันบอท)');
+  // TURNSTILE_SECRET_KEY ไม่บังคับ จึงไม่เตือนในหน้าแอดมิน (ดูวิธีตั้งใน docs/new-year.md)
   return {
     total: Number(prize.total || 0),
     open: prize.closed !== '1',

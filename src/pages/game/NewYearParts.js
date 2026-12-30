@@ -5,6 +5,87 @@ import {
 } from '../../game/newYear';
 import { downloadBlob } from './HeartPage';
 
+// ================== ของตกแต่ง ==================
+
+// สโนว์แมนกับซานต้ายืนบนกองหิมะที่ขอบบนขวาของฟอร์ม วาดเองสำหรับเว็บนี้ ตกแต่งเฉย ๆ (โปรแกรมอ่านหน้าจอข้าม)
+// เงาหิมะทำโดยวาดสีฟ้าอ่อนก่อน แล้วทับด้วยสีขาวที่เยื้องขึ้นซ้าย จากนั้นค่อยวาดเส้นขอบ
+const INK = '#22305a';
+export function WinterFriends() {
+  const line = { stroke: INK, strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' };
+  return (
+    <svg className="ny-friends" viewBox="0 0 160 100" aria-hidden="true" focusable="false">
+      {/* ประกายหิมะ */}
+      <g stroke="#9fbbe0" strokeWidth="1.6" strokeLinecap="round">
+        <path d="M80 22v8M76 26h8" />
+        <path d="M150 12v6M147 15h6" />
+        <path d="M8 30v6M5 33h6" />
+      </g>
+
+      {/* ===== สโนว์แมน ===== */}
+      <g {...line} fill="none">
+        <path d="M24 70L9 59M14 63l-4-6M14 63l-6 1" />
+      </g>
+      <g className="ny-friends-wave" {...line} fill="none">
+        <path d="M60 68l13-13M69 59l6 0M69 59l0-6" />
+      </g>
+      <ellipse cx="42" cy="76" rx="21" ry="19" fill="#e2ebf8" />
+      <ellipse cx="40" cy="74" rx="19" ry="17" fill="#fff" />
+      <ellipse cx="42" cy="76" rx="21" ry="19" fill="none" {...line} />
+      <circle cx="42" cy="44" r="14" fill="#e2ebf8" />
+      <circle cx="40.5" cy="42.5" r="12.5" fill="#fff" />
+      <circle cx="42" cy="44" r="14" fill="none" {...line} />
+      {/* หมวกไหมพรม */}
+      <path d="M29 39q0-15 13-15t13 15z" fill="#f49ac0" {...line} />
+      <path d="M35 27q-1 6 0 12M42 25v14M49 27q1 6 0 12" stroke="#d94a86" strokeWidth="1.2" fill="none" />
+      <rect x="27" y="36" width="30" height="7" rx="3.5" fill="#d94a86" {...line} />
+      <circle cx="42" cy="22" r="4.2" fill="#fff" {...line} />
+      {/* หน้า */}
+      <circle cx="37" cy="47" r="1.8" fill={INK} />
+      <circle cx="47" cy="47" r="1.8" fill={INK} />
+      <ellipse cx="33" cy="52" rx="3" ry="1.8" fill="#f7a8c4" />
+      <ellipse cx="51" cy="52" rx="3" ry="1.8" fill="#f7a8c4" />
+      <path d="M42 50l10 2.2-10 2.3z" fill="#f2994a" stroke="#c96a1f" strokeWidth="1" strokeLinejoin="round" />
+      <path d="M38 55.5q4 2.5 8 0" {...line} fill="none" />
+      {/* ผ้าพันคอ */}
+      <path d="M28 58q14 8 28 0l1 5q-15 8-30 0z" fill="#5b9be0" {...line} />
+      <path d="M47 62l4 13h-6l-2-12z" fill="#5b9be0" {...line} />
+      <path d="M45 71h6" stroke="#fff" strokeWidth="1.4" />
+      <circle cx="42" cy="72" r="1.9" fill={INK} />
+      <circle cx="42" cy="80" r="1.9" fill={INK} />
+
+      {/* ===== ซานต้า ===== */}
+      <path d="M94 97V80q0-17 20-17t20 17v17z" fill="#e2463f" {...line} />
+      <path d="M111 64v33h6V64" fill="#fff" stroke="none" />
+      <rect x="94" y="81" width="40" height="6" fill={INK} />
+      <rect x="109" y="79.5" width="10" height="9" rx="2" fill="none" stroke="#f5c84c" strokeWidth="2.2" />
+      {/* แขนโบกมือ */}
+      <g className="ny-friends-wave">
+        <path d="M131 72l10-13" stroke="#e2463f" strokeWidth="6" strokeLinecap="round" />
+        <circle cx="142.5" cy="56.5" r="4.6" fill="#2f7d57" {...line} />
+      </g>
+      {/* กล่องของขวัญ */}
+      <rect x="83" y="81" width="17" height="15" rx="2" fill="#5b9be0" {...line} />
+      <path d="M91.5 81v15M83 88h17" stroke="#f5c84c" strokeWidth="2" />
+      <path d="M91.5 81q-6-6-7 0zM91.5 81q6-6 7 0z" fill="#f5c84c" stroke="#c99a1e" strokeWidth="1" strokeLinejoin="round" />
+      {/* หน้า */}
+      <circle cx="114" cy="47" r="13" fill="#f8d5bd" {...line} />
+      <path d="M100.5 48q0 20 13.5 20t13.5-20q-6 6-13.5 6t-13.5-6z" fill="#fff" {...line} />
+      <path d="M114 53q-5-3.5-9.5 0.5q4.5 3 9.5 0q5 3 9.5 0q-4.5-4-9.5-0.5z" fill="#fff" {...line} />
+      <circle cx="114" cy="51" r="2.4" fill="#f29b9b" />
+      <path d="M107 46q2.5-2.6 5 0M116 46q2.5-2.6 5 0" {...line} fill="none" />
+      <ellipse cx="104.5" cy="50" rx="2.6" ry="1.6" fill="#f7a8c4" />
+      <ellipse cx="123.5" cy="50" rx="2.6" ry="1.6" fill="#f7a8c4" />
+      {/* หมวก */}
+      <path d="M101 40q2-21 22-19q10 2 14 14l-5 2q-4-7-9-8q-8 4-8 11z" fill="#e2463f" {...line} />
+      <rect x="99" y="36" width="30" height="8" rx="4" fill="#fff" {...line} />
+      <circle cx="135" cy="38" r="4.6" fill="#fff" {...line} />
+
+      {/* กองหิมะที่ทั้งคู่ยืน ปิดเส้นขอบฟอร์มให้ดูเหมือนหิมะเกาะ */}
+      <path d="M2 99q10-7 26-5q12-4 26-1q14-3 28 0q14-4 30-1q14-3 28 0q14-1 18 7z" fill="#fff" stroke="#c9d8ee" strokeWidth="1.6" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 // ================== โน้ต ==================
 
 // ไม่มี label = ตกแต่งเฉย ๆ (ปุ่มเลือกมีชื่ออ่านให้อยู่แล้ว)
@@ -74,7 +155,7 @@ function PhotoEditor({ src, alt, edit }) {
 }
 
 // การ์ด 1 ใบบนบอร์ด (ใช้เป็นตัวอย่างในฟอร์มด้วย) ข้อความของผู้ใช้แสดงเป็นข้อความล้วนเสมอ
-// หน้าตาเป็นกระดาษเขียนจดหมาย: หัว "Happy New Year" แสตมป์มุมขวาบน (มีรูปจะแปะทับมุมรูป) เส้นบรรทัดใต้ข้อความ เซ็นชื่อชิดขวา
+// หน้าตาเป็นกระดาษเขียนจดหมาย: หัว "Happy New Year 2027" แสตมป์มุมขวาบน (มีรูปจะแปะทับมุมรูป) เส้นบรรทัดใต้ข้อความ เซ็นชื่อชิดขวา
 // photoEdit (เฉพาะตัวอย่างในฟอร์ม) = ให้ลากจัดรูปในกรอบได้
 export function NoteCard({ card, placeholder = false, photoEdit = null }) {
   const color = COLORS[card.color];
@@ -94,7 +175,10 @@ export function NoteCard({ card, placeholder = false, photoEdit = null }) {
     >
       <svg className="ny-pin" viewBox="0 0 512 512" aria-hidden="true"><path fill={pinColorOf(card.id)} d={PIN_PATH} /></svg>
       {!card.photo && stamp}
-      <p className="ny-note-title">{CARD_HEADING}</p>
+      {/* การ์ดเล็ก (บอร์ดบนมือถือ) ที่ไม่พอบรรทัดเดียว ให้ปีขึ้นบรรทัดใหม่ทั้งคำ ไม่ตัดกลางวลี */}
+      <p className="ny-note-title">
+        <span>{CARD_HEADING.replace(/\s+\S+$/, '')}</span> <span>{CARD_HEADING.split(' ').pop()}</span>
+      </p>
       {/* การ์ดที่มีรูป: แสตมป์เอียงแปะทับมุมขวาบนของรูปแบบสแครปบุ๊ก (อยู่นอกกรอบลากรูป จะได้ไม่โดนตัด) */}
       {card.photo && (
         <div className="ny-note-photo-wrap">

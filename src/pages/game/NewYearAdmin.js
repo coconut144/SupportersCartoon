@@ -2,7 +2,6 @@ import '../../components/Section.css';
 import './Game.css';
 import './NewYear.css';
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { STICKERS, request, postJson } from '../../game/newYear';
 import { thaiTime } from '../../game/hearts';
 import { StickerIcon } from './NewYearParts';
@@ -107,14 +106,14 @@ function CardRow({ card, token, onAct }) {
   );
 }
 
-// ผู้โชคดี 1 ลำดับ: ยังไม่มีคนได้ก็บอกว่ารอการ์ดใบที่เท่าไร
+// ผู้โชคดี 1 ลำดับ: ยังไม่มีคนได้ก็บอกว่ายังไม่มีผู้โชคดี
 function WinnerPanel({ winner, onAct }) {
   const { seq, prizeName, card, opcName, givenAt } = winner;
   return (
     <div className="sheet">
       <h2>ผู้โชคดีคนที่ {seq}</h2>
       <p className="ny-hint">{prizeName}</p>
-      {!card ? <p>ยังไม่มีผู้โชคดี รอการ์ดใบที่ {seq}</p> : (
+      {!card ? <p>ยังไม่มีผู้โชคดี</p> : (
         <>
           <p className="ny-admin-big">{opcName || (givenAt ? 'ไม่มีชื่อ OPC' : 'ยังไม่ได้กรอกชื่อ OPC')}</p>
           <p><strong>{card.name}</strong><br />{card.message}</p>
@@ -197,7 +196,6 @@ function NewYearAdmin() {
 
   return (
     <section className="section game ny-page">
-      <Link to="/game/newyear" className="hand-link game-back">← อวยพรปีใหม่</Link>
       <header className="heart-hero">
         <p className="heart-kicker">NEW YEAR · ADMIN</p>
         <h1 className="visually-hidden">หลังบ้านอวยพรปีใหม่</h1>
@@ -208,20 +206,25 @@ function NewYearAdmin() {
       {token && overview && (
         <>
           {overview.missing.length > 0 && <p className="empty-box">ยังไม่ได้ตั้งค่า: {overview.missing.join(', ')}</p>}
-          <div className="ny-admin-stats">
-            <div className="sheet">
+          {/* แถบสรุปเต็มความกว้าง (สถานะเปิด/ปิดรับอยู่มุมขวา) แล้วผู้โชคดีทุกคนเรียงในแถวเดียวกัน */}
+          <div className="sheet ny-admin-summary">
+            <div className="ny-admin-count">
               <h2>คนส่งแล้ว</h2>
               <p className="ny-admin-big">{overview.total.toLocaleString('th-TH')}</p>
-              <p>{overview.open ? 'กำลังเปิดรับการ์ด' : 'ปิดรับการ์ดแล้ว'}</p>
-              <div className="ny-admin-actions">
-                <button type="button" className="game-btn game-btn-secondary" onClick={() => act('open', { open: !overview.open })}>
-                  {overview.open ? 'ปิดรับการ์ด' : 'เปิดรับการ์ด'}
-                </button>
-                <button type="button" className="game-btn game-btn-secondary" onClick={() => changeToken('')}>ออกจากหลังบ้าน</button>
-              </div>
             </div>
-            {overview.winners.map((winner) => <WinnerPanel key={winner.seq} winner={winner} onAct={act} />)}
+            <div className="ny-admin-actions">
+              <button type="button" className="game-btn game-btn-secondary" onClick={() => act('open', { open: !overview.open })}>
+                {overview.open ? 'ปิดรับการ์ด' : 'เปิดรับการ์ด'}
+              </button>
+              <button type="button" className="game-btn game-btn-secondary" onClick={() => changeToken('')}>ออกจากระบบ</button>
+            </div>
+            <p className={`ny-admin-status${overview.open ? ' is-open' : ''}`}>{overview.open ? 'กำลังเปิดรับการ์ด' : 'ปิดรับการ์ดแล้ว'}</p>
           </div>
+          {overview.winners.length > 0 && (
+            <div className="ny-admin-winners" style={{ '--count': overview.winners.length }}>
+              {overview.winners.map((winner) => <WinnerPanel key={winner.seq} winner={winner} onAct={act} />)}
+            </div>
+          )}
 
           <div className="sheet ny-admin-list">
             <h2>การ์ดทั้งหมด</h2>

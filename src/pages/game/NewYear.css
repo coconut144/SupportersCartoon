@@ -23,14 +23,21 @@
 
 .heart-kicker.ny-kicker {
   margin-bottom: 6px;
+  color: #d94a86; /* ชมพูกลางแบบเดียวกับคำว่า fan site ข้างโลโก้ */
   font-size: clamp(19px, 5.4vw, 28px);
   line-height: 1.3;
   letter-spacing: 0.12em;
 }
 
-/* หัวข้อใต้ HAPPY NEW YEAR 2027 เล็กกว่าหัวข้อหน้าอื่น ให้บรรทัดภาษาอังกฤษเด่นกว่า */
-.ny-page .heart-hero .page-title {
-  font-size: clamp(20px, 4.8vw, 26px);
+/* หัวข้อใต้ HAPPY NEW YEAR 2027 ใช้ฟอนต์และระยะห่างตัวอักษรแบบเดียวกัน เล็กกว่าเล็กน้อย สีน้ำเงินแบบหัวข้อหน้าอื่น */
+.ny-page .heart-hero .page-title.ny-title {
+  margin: 0;
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: clamp(17px, 4.6vw, 24px);
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  color: var(--ink);
 }
 
 .ny-page .empty-box {
@@ -46,6 +53,54 @@
 
 .ny-form {
   padding: 28px 20px 20px;
+}
+
+/* เว้นที่เหนือฟอร์มให้สโนว์แมนกับซานต้า ไม่ชนหัวข้อหน้า */
+.ny-studio {
+  margin-top: 56px;
+}
+
+/* สโนว์แมนกับซานต้ายืนบนกองหิมะที่ขอบบนขวาของฟอร์ม (หิมะทับเส้นขอบเล็กน้อย) */
+.ny-friends {
+  position: absolute;
+  right: 14px;
+  bottom: calc(100% - 3px);
+  width: 108px;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* โบกมือช้า ๆ (ทั้งสโนว์แมนและซานต้า) ปิดเมื่อผู้ใช้ขอลดการเคลื่อนไหว */
+.ny-friends-wave {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  animation: ny-wave 2.8s ease-in-out infinite;
+}
+
+@keyframes ny-wave {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  70% { transform: rotate(-12deg); }
+  80% { transform: rotate(6deg); }
+  90% { transform: rotate(-8deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-friends-wave {
+    animation: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .ny-friends {
+    right: 8px;
+    width: 88px;
+  }
+
+  .ny-studio {
+    margin-top: 48px;
+  }
 }
 
 .ny-form h2 {
@@ -278,6 +333,10 @@
 }
 
 /* เว้นขวาพอให้พ้นแสตมป์ (แสตมป์ล้ำเข้ามาในเนื้อการ์ดราว 38px) การ์ดบนบอร์ดที่แคบสุดยังได้บรรทัดเดียว */
+.ny-note-title span {
+  white-space: nowrap;
+}
+
 .ny-note-title {
   margin: 0 44px 12px 0;
   font-family: var(--display);
@@ -828,25 +887,77 @@
 
 /* ================== หน้าแอดมิน ================== */
 
-.ny-admin-stats {
+/* แถบสรุป: จำนวนการ์ด ทางซ้าย · ปุ่ม · สถานะเปิด/ปิดรับ มุมขวาสุด
+   จอแคบ: จำนวนการ์ดกับสถานะอยู่แถวบน ปุ่มลงมาแถวล่าง */
+.ny-admin-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+}
+
+.ny-admin-summary .ny-admin-actions {
+  margin-left: auto;
+}
+
+.ny-admin-status {
+  margin: 0;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: #f1e9df;
+  color: #6b5a4a;
+  font-weight: 600;
+}
+
+.ny-admin-status.is-open {
+  background: #e3f1e4;
+  color: #2f6b3a;
+}
+
+/* ผู้โชคดีทุกคนอยู่แถวเดียวกัน (จำนวนคอลัมน์ = จำนวนผู้โชคดี) จอแคบเรียงลงมา */
+.ny-admin-winners {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  grid-template-columns: repeat(var(--count, 1), minmax(0, 1fr));
   gap: 24px;
 }
 
-.ny-admin-stats .sheet,
+.ny-admin-summary,
+.ny-admin-winners .sheet,
 .ny-admin-list {
   padding: 24px 20px 20px;
 }
 
-.ny-admin-stats h2,
+.ny-admin-summary h2,
+.ny-admin-winners h2,
 .ny-admin-list h2 {
   margin: 0 0 8px;
   font-size: 19px;
 }
 
-.ny-admin-stats p {
+.ny-admin-count h2,
+.ny-admin-count .ny-admin-big {
+  margin: 0;
+}
+
+.ny-admin-winners p {
   margin: 0 0 10px;
+}
+
+@media (max-width: 760px) {
+  .ny-admin-winners {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ny-admin-summary .ny-admin-status {
+    order: 1;
+    margin-left: auto;
+  }
+
+  .ny-admin-summary .ny-admin-actions {
+    order: 2;
+    flex-basis: 100%;
+    margin-left: 0;
+  }
 }
 
 .ny-admin-big {

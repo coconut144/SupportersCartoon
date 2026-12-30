@@ -285,10 +285,11 @@ test('หลังบ้าน: ใส่รหัสแล้วเห็นข
   press('เข้าสู่ระบบ');
   expect(await screen.findByText('มะปราง')).toBeInTheDocument();
   expect(calls.find((c) => c.key === 'GET /api/admin/overview').headers.Authorization).toBe('Bearer token');
-  // ผู้โชคดีแต่ละลำดับมีกล่องของตัวเอง ลำดับที่ยังไม่มีคนได้บอกว่ารอใบที่เท่าไร
+  // ผู้โชคดีแต่ละลำดับมีกล่องของตัวเอง ลำดับที่ยังไม่มีคนได้บอกแค่ว่ายังไม่มีผู้โชคดี
   expect(screen.getByRole('heading', { name: 'ผู้โชคดีคนที่ 7' })).toBeInTheDocument();
   expect(screen.getByText('รางวัลทดสอบ ข')).toBeInTheDocument();
-  expect(screen.getByText('ยังไม่มีผู้โชคดี รอการ์ดใบที่ 30')).toBeInTheDocument();
+  expect(screen.getByText('ยังไม่มีผู้โชคดี')).toBeInTheDocument();
+  expect(screen.queryByText(/รอการ์ดใบที่/)).not.toBeInTheDocument();
   routes['POST /api/admin/given'] = routes['GET /api/admin/overview'];
   press('บันทึกว่ามอบแล้ว');
   await waitFor(() => expect(calls.find((c) => c.key === 'POST /api/admin/given')?.body).toEqual({ seq: 7, given: true }));

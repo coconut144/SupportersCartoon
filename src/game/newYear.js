@@ -19,9 +19,10 @@ export const COLORS = [
   { label: 'เหลือง', bg: '#fff0b8', line: '#dfb545', deep: '#7d5200' },
   { label: 'ฟ้า', bg: '#d8e8fa', line: '#8ab3df', deep: '#1c5690' },
   { label: 'เขียว', bg: '#d9ecdc', line: '#8bbd97', deep: '#23613d' },
+  { label: 'ขาว', bg: '#fffefb', line: '#d8cbbb', deep: '#2b3a6b' },
 ];
 
-export const CARD_HEADING = 'Happy New Year';
+export const CARD_HEADING = 'Happy New Year 2027';
 
 // ขนาดตัวหนังสือที่คนเขียนเลือกได้ เป็นขนาดจริง (px) บนตัวอย่างการ์ด บอร์ดและรูปที่บันทึกย่อขยายตามสัดส่วน
 // ลำดับในรายการคือเลขที่เก็บใน server (ต้องตรงกับ TEXT_SIZE_COUNT ใน api) ช่อง 0 = อัตโนมัติตามความยาวข้อความ

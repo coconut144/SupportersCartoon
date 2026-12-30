@@ -14,7 +14,7 @@ const crypto = require('crypto');
 const NAME_MAX = 20;
 const MESSAGE_MAX = 140;
 const OPC_NAME_MAX = 60;
-const COLOR_COUNT = 4;     // ต้องตรงกับ COLORS ใน src/game/newYear.js
+const COLOR_COUNT = 5;     // ต้องตรงกับ COLORS ใน src/game/newYear.js
 const STICKER_COUNT = 6;   // ต้องตรงกับ STICKERS (ช่อง 0 = ไม่ติด)
 const TEXT_SIZE_COUNT = 7; // ต้องตรงกับ TEXT_SIZES_CHOICES (ช่อง 0 = อัตโนมัติ)
 const ANONYMOUS_NAME = 'ไม่ระบุตัวตน';
