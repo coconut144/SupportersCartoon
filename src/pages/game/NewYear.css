@@ -896,7 +896,12 @@
   gap: 12px 28px;
 }
 
-.ny-admin-summary .ny-admin-actions {
+/* ฝั่งขวา: ป้ายสถานะชิดขวาอยู่เหนือสองปุ่ม */
+.ny-admin-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
   margin-left: auto;
 }
 
@@ -948,6 +953,11 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* จอแคบ: สถานะอยู่มุมขวาแถวเดียวกับจำนวน ปุ่มลงไปแถวล่างเต็มความกว้าง */
+  .ny-admin-side {
+    display: contents;
+  }
+
   .ny-admin-summary .ny-admin-status {
     order: 1;
     margin-left: auto;
@@ -956,7 +966,6 @@
   .ny-admin-summary .ny-admin-actions {
     order: 2;
     flex-basis: 100%;
-    margin-left: 0;
   }
 }
 

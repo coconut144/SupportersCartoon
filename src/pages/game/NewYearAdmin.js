@@ -206,19 +206,21 @@ function NewYearAdmin() {
       {token && overview && (
         <>
           {overview.missing.length > 0 && <p className="empty-box">ยังไม่ได้ตั้งค่า: {overview.missing.join(', ')}</p>}
-          {/* แถบสรุปเต็มความกว้าง (สถานะเปิด/ปิดรับอยู่มุมขวา) แล้วผู้โชคดีทุกคนเรียงในแถวเดียวกัน */}
+          {/* แถบสรุปเต็มความกว้าง: จำนวนทางซ้าย สถานะเปิด/ปิดรับอยู่มุมขวาเหนือสองปุ่ม แล้วผู้โชคดีทุกคนเรียงในแถวเดียวกัน */}
           <div className="sheet ny-admin-summary">
             <div className="ny-admin-count">
               <h2>คนส่งแล้ว</h2>
               <p className="ny-admin-big">{overview.total.toLocaleString('th-TH')}</p>
             </div>
-            <div className="ny-admin-actions">
-              <button type="button" className="game-btn game-btn-secondary" onClick={() => act('open', { open: !overview.open })}>
-                {overview.open ? 'ปิดรับการ์ด' : 'เปิดรับการ์ด'}
-              </button>
-              <button type="button" className="game-btn game-btn-secondary" onClick={() => changeToken('')}>ออกจากระบบ</button>
+            <div className="ny-admin-side">
+              <p className={`ny-admin-status${overview.open ? ' is-open' : ''}`}>{overview.open ? 'กำลังเปิดรับการ์ด' : 'ปิดรับการ์ดแล้ว'}</p>
+              <div className="ny-admin-actions">
+                <button type="button" className="game-btn game-btn-secondary" onClick={() => act('open', { open: !overview.open })}>
+                  {overview.open ? 'ปิดรับการ์ด' : 'เปิดรับการ์ด'}
+                </button>
+                <button type="button" className="game-btn game-btn-secondary" onClick={() => changeToken('')}>ออกจากระบบ</button>
+              </div>
             </div>
-            <p className={`ny-admin-status${overview.open ? ' is-open' : ''}`}>{overview.open ? 'กำลังเปิดรับการ์ด' : 'ปิดรับการ์ดแล้ว'}</p>
           </div>
           {overview.winners.length > 0 && (
             <div className="ny-admin-winners" style={{ '--count': overview.winners.length }}>
